@@ -16,7 +16,7 @@ export interface Vault {
   name: string;
   state: VaultState;
   code: string;
-  temperature?: number;
+  temperatures?: Temperature[];
   tempMin?: number;
   tempMax?: number;
   time?: string;

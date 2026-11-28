@@ -22,7 +22,7 @@ export default function VaultInfo({ vault }: Props) {
         État: {vault.state}
       </Text>
       <Text style={styles.textList}>
-        Température: {vault.temperature}
+        Température: {vault.temperatures?.[vault.temperatures.length - 1]?.temperature}
       </Text>
       <Text style={styles.textList}>
         Dernière modification: {vault.time}
