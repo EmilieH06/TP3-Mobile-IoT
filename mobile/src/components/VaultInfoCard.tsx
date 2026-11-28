@@ -10,7 +10,7 @@ export default function VaultInfo({ vault }: Props) {
   function onDetail() {
     router.push({
       pathname: "/vaults/[id]",
-      params: { id: vault.id },
+      params: { id: vault.id! },
     })
   }
 

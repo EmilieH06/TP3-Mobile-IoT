@@ -165,6 +165,10 @@ export function VaultContextProvider({
     }
   }
 
+  function getVaultById(vaultId: string) {
+    return vaults.find((vault) => vault.id === vaultId);
+  }
+
   async function getTemperatures(vaultId: string) {
     try {
       if (!appUser?.id) {
@@ -212,6 +216,7 @@ export function VaultContextProvider({
         vaults,
         addVault,
         modifyVault,
+        getVaultById,
         getTemperatures,
       }}
     >

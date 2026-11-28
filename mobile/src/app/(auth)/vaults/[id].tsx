@@ -1,44 +1,44 @@
 import VaultDetailInfoCard from "@/components/VaultDetailInfoCard";
 import VaultTemperatureInfo from "@/components/VaultTemperatureInfo";
 import { StyleSheet, View, FlatList, ActivityIndicator, TouchableOpacity, Text } from "react-native";
-import { Temperature, Vault, VaultState } from "@/types/vault";
+import { Temperature, Vault } from "@/types/vault";
 import { router } from "expo-router";
 import { useLocalSearchParams } from "expo-router";
+import { useVault } from "@/hooks/useVault";
+import { useEffect, useState } from "react";
 
 export default function VaultDetail() {
-  const isLoading = false;
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const vault: Vault = {
-    id: "dawdwaa",
-    name: "dawd",
-    state: VaultState.Ouvert,
-    code: "2345",
-    temperature: 3456,
-    time: "345esrd",
-    userId: "2"
-  }
+  const { getVaultById, getTemperatures } = useVault();
 
-  const temperature1: Temperature = {
-    id: "me m,aarea",
-    vaultId: "njskva",
-    temperature: 56,
-    time: "56et",
-    outOfRange: true
-  }
-  const temperature2: Temperature = {
-    id: "nfstygrgs",
-    vaultId: "athargtha",
-    temperature: 75,
-    time: "r4et54",
-    outOfRange: false
-  }
-  const temperatures: Temperature[] = [temperature1, temperature2]
+  const vault: Vault | undefined = getVaultById(id);
+
+  const [temperatures, setTemperatures] = useState<Temperature[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadTemperatures() {
+      if (!vault || !id) {
+        setIsLoading(false);
+        return;
+      }
+
+      setIsLoading(true);
+
+      const result = await getTemperatures(id);
+
+      setTemperatures(result);
+      setIsLoading(false);
+    }
+
+    loadTemperatures();
+  }, [id, vault]);
   
   function onModify() {
     router.push({
       pathname: "/(auth)/vaults/modify/[id]",
-      params: { id: vault.id },
+      params: { id: vault!.id! },
     })
   }
 
@@ -46,6 +46,13 @@ export default function VaultDetail() {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator />
+      </View>
+    );
+  }
+  else if (!vault) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Text>Coffre introuvable.</Text>
       </View>
     );
   } else {

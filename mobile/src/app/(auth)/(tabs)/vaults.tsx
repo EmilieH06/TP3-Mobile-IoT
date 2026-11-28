@@ -1,32 +1,11 @@
 import Header from "@/components/Header";
 import VaultInfoCard from "@/components/VaultInfoCard";
 import { StyleSheet, View, FlatList, ActivityIndicator, TouchableOpacity, Text } from "react-native";
-import { Vault, VaultState } from "@/types/vault";
+import { useVault } from "@/hooks/useVault";
 import { router } from "expo-router";
 
 export default function Vaults() {
-  const isLoading = false;
-
-  const vault1: Vault = {
-    id: "a",
-    name: "dawd",
-    state: VaultState.Ouvert,
-    code: "2345",
-    temperature: 3456,
-    time: "345esrd",
-    userId: "2"
-  }
-  const vault2: Vault = {
-    id: "adwa",
-    name: "dawdwadawd",
-    state: VaultState.Ferme,
-    code: "6543",
-    temperature: 76,
-    time: "tg45g",
-    userId: "3"
-  }
-
-  const vaults: Vault[] = [vault1, vault2]
+  const {isLoading, vaults} = useVault();
 
   function onAdd() {
     router.push("/(auth)/vaults/create")
