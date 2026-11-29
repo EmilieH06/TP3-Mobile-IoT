@@ -37,7 +37,7 @@ void initialiserFirebase() {
   Serial.println("Connexion Firebase OK");
 }
 
-void journaliserEvenement(const char* type, time_t heure) {
+void journaliserEvenement(const char* type, time_t heure, const char* uidBadge) {
   if (!firebaseInitialise || heure <= 0) {
     Serial.println("Evenement non envoye : Firebase ou heure NTP indisponible.");
     return;
@@ -57,6 +57,10 @@ void journaliserEvenement(const char* type, time_t heure) {
   document.set("fields/type/stringValue", type);
   document.set("fields/horodatage/timestampValue", horodatage);
   document.set("fields/coffre/stringValue", COFFRE_ID);
+
+  if (uidBadge != nullptr) {
+    document.set("fields/badge/stringValue", uidBadge);
+  }
 
   String documentPath = String("evenements/") + COFFRE_ID + "-" + horodatage + "-" + type;
   if (Firebase.Firestore.createDocument(&fbdo, FIREBASE_PROJECT_ID, "",

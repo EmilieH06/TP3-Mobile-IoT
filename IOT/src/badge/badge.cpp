@@ -2,6 +2,7 @@
 #include <Wire.h>
 #include <Adafruit_PN532.h>
 #include <cstring>
+#include "reseau/journal.h"
 
 #define SDA_PIN 21
 #define SCL_PIN 22
@@ -34,6 +35,16 @@ void initialiserBadge() {
   nfc.SAMConfig();
 }
 
+void convertirUID(uint8_t* uid, uint8_t uidLength, char* uidHex) {
+  //https://stackoverflow.com/questions/58009680/convert-ascii-byte-char-array-to-hex-byte-array
+  const char hex[] = "0123456789ABCDEF";
+
+  for (int i = 0; i < uidLength; i++) {
+    uidHex[i * 2] = hex[uid[i] >> 4];
+    uidHex[i * 2 + 1] = hex[uid[i] & 0xF];
+  }
+}
+
 bool badgeConfirme() {
   return badgeEstConfirme;
 }
@@ -52,7 +63,14 @@ void gererBadge() {
   bool estAutorise(uint8_t* uid, uint8_t uidLength);
 
   if (tagPresent) {
-    const int compareTab = std::memcmp(UID_AUTORISE, uid, uidLength); //temporaire ***
+    char uidHex[15];
+    convertirUID(uid, uidLength, uidHex);
+
+    journaliserEvenement("BADGE_INCONNU", time(nullptr), uidHex);
+
+
+    //temporaire ***
+    const int compareTab = std::memcmp(UID_AUTORISE, uid, uidLength); 
     //le badge sera accepté dans l'application, alors à enlever et/ou modifier ***
   
     if (compareTab == 0) {
