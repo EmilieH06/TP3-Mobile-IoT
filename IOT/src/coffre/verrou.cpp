@@ -13,12 +13,12 @@ static Servo servo;
 
 void initialiserVerrou() {
   servo.attach(BROCHE_SERVO);
-  servo.write(0);
+  //servo.write(0);
 }
 
 void fermerVerrou() {
   time_t heure = time(nullptr);  // https://en.cppreference.com/w/c/chrono/time
-  servo.write(180);
+  //servo.write(180);
   afficherCouleur(255, 0, 0);
   viderAfficheur();
   Serial.println("Coffre FERME : appuie sur A ou B pour commencer la saisie.");
@@ -27,7 +27,7 @@ void fermerVerrou() {
 
 void ouvrirVerrou() {
   time_t heure = time(nullptr);  // https://en.cppreference.com/w/c/chrono/time
-  servo.write(0);
+  //servo.write(0);
   afficherCouleur(0, 255, 0);
   journaliserEvenement("OUVERTURE", heure);
 }

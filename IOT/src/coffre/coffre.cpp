@@ -8,6 +8,7 @@
 #include "reseau/journal.h"
 #include "coffre/boutons.h"
 #include "coffre/verrou.h"
+#include "badge/badge.h"
 
 enum EtatCoffre { 
   NON_PROGRAMME, 
@@ -94,9 +95,11 @@ void gererCoffre() {
       break;
 
     case FERME:
-      if (a || b) {
+      gererBadge();
+      if (badgeConfirme()) {
         etat = SAISIE_OUVERTURE;
         commencerSaisie();
+        badgeConfirmeReinitialise();
       }
       break;
 
