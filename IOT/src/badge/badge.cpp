@@ -43,6 +43,7 @@ void convertirUID(uint8_t* uid, uint8_t uidLength, char* uidHex) {
     uidHex[i * 2] = hex[uid[i] >> 4];
     uidHex[i * 2 + 1] = hex[uid[i] & 0xF];
   }
+  uidHex[uidLength * 2] = '\0';
 }
 
 bool badgeConfirme() {
@@ -66,19 +67,19 @@ void gererBadge() {
     char uidHex[15];
     convertirUID(uid, uidLength, uidHex);
 
-    journaliserEvenement("BADGE_INCONNU", time(nullptr), uidHex);
-
-
-    //temporaire ***
-    const int compareTab = std::memcmp(UID_AUTORISE, uid, uidLength); 
-    //le badge sera accepté dans l'application, alors à enlever et/ou modifier ***
-  
-    if (compareTab == 0) {
-      Serial.printf("Accès ACCORDÉ");
-      badgeEstConfirme = true;
+    StatutBadge resultat = verifierExistenceBadge(uidHex);
+    
+    if (resultat == BADGE_INCONNU) {
+      journaliserEvenement("BADGE_INCONNU", time(nullptr), uidHex);
+      Serial.println("Badge inconnu.");
     }
-    else {
-      Serial.printf("Accès REFUSÉ");
+    else if (resultat == BADGE_REFUSE) {
+      journaliserEvenement("BADGE_REFUSE", time(nullptr), uidHex);
+      Serial.println("Accès REFUSÉ.");
+    }
+    else if (resultat == BADGE_TROUVE) {
+      badgeEstConfirme = true;
+      Serial.printf("Accès ACCORDÉ");
     }
   }
 }

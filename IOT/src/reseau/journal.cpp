@@ -37,6 +37,21 @@ void initialiserFirebase() {
   Serial.println("Connexion Firebase OK");
 }
 
+StatutBadge verifierExistenceBadge(const char* uid) {
+  String chemin = String("badges/") + uid;
+
+  if (Firebase.Firestore.getDocument(&fbdo, FIREBASE_PROJECT_ID, "", chemin.c_str(), "")) {
+    return BADGE_TROUVE;
+  }
+
+  if (fbdo.httpCode() == 404) {
+    return BADGE_INCONNU;
+  }
+
+  Serial.println("Erreur Firestore : " + fbdo.errorReason());
+  return BADGE_REFUSE;
+}
+
 void journaliserEvenement(const char* type, time_t heure, const char* uidBadge) {
   if (!firebaseInitialise || heure <= 0) {
     Serial.println("Evenement non envoye : Firebase ou heure NTP indisponible.");
