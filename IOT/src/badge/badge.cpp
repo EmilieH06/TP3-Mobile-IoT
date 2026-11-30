@@ -9,9 +9,7 @@
 
 Adafruit_PN532 nfc(-1, -1);
 
-const uint8_t UID_AUTORISE[] = { 0x15, 0x17, 0x2D, 0x07 }; //temporaire ***
-//le badge sera accepté dans l'application, alors à enlever et/ou modifier ***
-
+static char uidBadgeCourant[15];
 bool badgeEstConfirme = false;
 
 void initialiserBadge() {
@@ -61,8 +59,6 @@ void gererBadge() {
     PN532_MIFARE_ISO14443A, uid, &uidLength, 100
   );
 
-  bool estAutorise(uint8_t* uid, uint8_t uidLength);
-
   if (tagPresent) {
     char uidHex[15];
     convertirUID(uid, uidLength, uidHex);
@@ -78,6 +74,8 @@ void gererBadge() {
       Serial.println("Accès REFUSÉ.");
     }
     else if (resultat == BADGE_TROUVE) {
+      //https://www.geeksforgeeks.org/cpp/cpp-strcpy/
+      strcpy(uidBadgeCourant, uidHex);
       badgeEstConfirme = true;
       Serial.printf("Accès ACCORDÉ");
     }

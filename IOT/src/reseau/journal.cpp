@@ -41,6 +41,47 @@ StatutBadge verifierExistenceBadge(const char* uid) {
   String chemin = String("badges/") + uid;
 
   if (Firebase.Firestore.getDocument(&fbdo, FIREBASE_PROJECT_ID, "", chemin.c_str(), "")) {
+    FirebaseJson query;
+    query.setJsonData(fbdo.payload());
+
+    //https://github.com/mobizt/FirebaseJson
+    FirebaseJsonData resultat;
+
+    if (!query.get(resultat, "fields/actif/booleanValue")) {
+      return BADGE_REFUSE;
+    }
+    bool actif = resultat.boolValue;
+
+    if (!query.get(resultat, "fields/coffres/arrayValue/values")) {
+      return BADGE_REFUSE;
+    }
+    bool coffreAutorise = false;
+
+    //https://github.com/mobizt/Firebase-ESP-Client/blob/main/examples/Firestore/DataQuery/DataQuery.ino
+    FirebaseJsonArray coffres;
+    resultat.getArray(coffres);
+
+    for (size_t i = 0; i < coffres.size(); i++) {
+      //https://github.com/mobizt/FirebaseJson
+      FirebaseJsonData element;
+
+      if (coffres.get(element, i)) {
+        FirebaseJson valeur;
+        valeur.setJsonData(element.stringValue);
+
+        FirebaseJsonData coffre;
+
+        if (valeur.get(coffre, "stringValue")) {
+          if (coffre.stringValue == String(COFFRE_ID)) {
+            coffreAutorise = true;
+            break;
+          }
+        }
+      }
+    }
+    if (!actif || !coffreAutorise) {
+      return BADGE_REFUSE;
+    }
     return BADGE_TROUVE;
   }
 
