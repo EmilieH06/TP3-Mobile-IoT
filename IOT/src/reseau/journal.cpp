@@ -37,7 +37,83 @@ void initialiserFirebase() {
   Serial.println("Connexion Firebase OK");
 }
 
-void journaliserEvenement(const char* type, time_t heure) {
+bool recupererCodeCoffre(int& code) {
+  String chemin = String("coffres/") + COFFRE_ID;
+
+  if (!Firebase.Firestore.getDocument(&fbdo, FIREBASE_PROJECT_ID, "", chemin.c_str(), "")) {
+    Serial.println(fbdo.errorReason());
+    return false;
+  }
+
+  FirebaseJson document;
+  document.setJsonData(fbdo.payload());
+
+  FirebaseJsonData resultat;
+
+  if (document.get(resultat, "fields/code/stringValue")) {
+    code = resultat.stringValue.toInt();
+    return true;
+  }
+  return false;
+}
+
+StatutBadge verifierExistenceBadge(const char* uid) {
+  String chemin = String("badges/") + uid;
+
+  if (Firebase.Firestore.getDocument(&fbdo, FIREBASE_PROJECT_ID, "", chemin.c_str(), "")) {
+    FirebaseJson query;
+    query.setJsonData(fbdo.payload());
+
+    //https://github.com/mobizt/FirebaseJson
+    FirebaseJsonData resultat;
+
+    if (!query.get(resultat, "fields/actif/booleanValue")) {
+      return BADGE_REFUSE;
+    }
+    bool actif = resultat.boolValue;
+
+    if (!query.get(resultat, "fields/coffres/arrayValue/values")) {
+      return BADGE_REFUSE;
+    }
+    bool coffreAutorise = false;
+
+    //https://github.com/mobizt/Firebase-ESP-Client/blob/main/examples/Firestore/DataQuery/DataQuery.ino
+    FirebaseJsonArray coffres;
+    resultat.getArray(coffres);
+
+    for (size_t i = 0; i < coffres.size(); i++) {
+      //https://github.com/mobizt/FirebaseJson
+      FirebaseJsonData element;
+
+      if (coffres.get(element, i)) {
+        FirebaseJson valeur;
+        valeur.setJsonData(element.stringValue);
+
+        FirebaseJsonData coffre;
+
+        if (valeur.get(coffre, "stringValue")) {
+          if (coffre.stringValue == String(COFFRE_ID)) {
+            coffreAutorise = true;
+            break;
+          }
+        }
+      }
+    }
+    if (!actif || !coffreAutorise) {
+      return BADGE_REFUSE;
+    }
+    return BADGE_TROUVE;
+  }
+
+  if (fbdo.httpCode() == 404) {
+    return BADGE_INCONNU;
+  }
+
+  Serial.println("Erreur Firestore : " + fbdo.errorReason());
+  return BADGE_REFUSE;
+}
+
+void journaliserEvenement(const char* type, time_t heure, const char* uidBadge) {
   if (!firebaseInitialise || heure <= 0) {
     Serial.println("Evenement non envoye : Firebase ou heure NTP indisponible.");
     return;
@@ -57,6 +133,10 @@ void journaliserEvenement(const char* type, time_t heure) {
   document.set("fields/type/stringValue", type);
   document.set("fields/horodatage/timestampValue", horodatage);
   document.set("fields/coffre/stringValue", COFFRE_ID);
+
+  if (uidBadge != nullptr) {
+    document.set("fields/badge/stringValue", uidBadge);
+  }
 
   String documentPath = String("evenements/") + COFFRE_ID + "-" + horodatage + "-" + type;
   if (Firebase.Firestore.createDocument(&fbdo, FIREBASE_PROJECT_ID, "",
