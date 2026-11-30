@@ -13,10 +13,12 @@ void setup() {
 
   initialiserCoffre();
   initialiserAfficheur();
+  afficherNonEnregistre();
   initialiserDels();
   initialiserMatrice();
   connecterWifiEtReglerHeure();
   initialiserFirebase();
+  actualiserConfigurationCoffre();
   initialiserBadge();
 }
 

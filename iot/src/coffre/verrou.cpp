@@ -15,7 +15,7 @@ static Servo servo;
 
 void initialiserVerrou() {
   servo.attach(BROCHE_SERVO);
-  servo.write(0);
+  //servo.write(0);
 }
 
 void fermerVerrou() {

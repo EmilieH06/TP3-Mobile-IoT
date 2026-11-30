@@ -7,11 +7,12 @@
 #include "matrice/matrice.h"
 #include "reseau/journal.h"
 #include "coffre/boutons.h"
+#include "coffre/dels.h"
 #include "coffre/verrou.h"
 #include "badge/badge.h"
 
 enum EtatCoffre { 
-  NON_PROGRAMME, 
+  NON_ENREGISTRE,
   PROG_SAISIE, 
   PROG_REUSSIE,
   PROG_REFUSEE, 
@@ -22,14 +23,41 @@ enum EtatCoffre {
   BADGE_AUTORISE, 
 };
 
-static EtatCoffre etat = NON_PROGRAMME;
+static EtatCoffre etat = NON_ENREGISTRE;
 static int codeEnregistre = 0;
+static ConfigurationCoffre configuration;
+static const unsigned long INTERVALLE_CONFIGURATION = 60000;
+static unsigned long derniereLectureConfiguration = 0;
+static bool configurationDemandee = false;
 static time_t heureChangement = 0;
 static unsigned long derniereActivite = 0;
 
 void initialiserCoffre() {
   initialiserVerrou();
   initialiserBoutons();
+}
+
+void actualiserConfigurationCoffre() {
+  // Firebase.ready() doit aussi etre appele entre les lectures pour renouveler le jeton.
+  if (!firebaseEstPret()) {
+    return;
+  }
+  unsigned long maintenant = millis();
+  if (configurationDemandee &&
+      maintenant - derniereLectureConfiguration < INTERVALLE_CONFIGURATION) {
+    return;
+  }
+  derniereLectureConfiguration = maintenant;
+  configurationDemandee = true;
+
+  if (recupererConfigurationCoffre(configuration) == CONFIGURATION_TROUVEE &&
+      etat == NON_ENREGISTRE) {
+    codeEnregistre = configuration.code;
+    etat = OUVERT;
+    afficherCoffreJumele();
+    viderAfficheur();
+    Serial.println("Coffre jumele et OUVERT : pret pour le bouton A.");
+  }
 }
 
 static void commencerProgrammation() {
@@ -41,18 +69,18 @@ static void commencerProgrammation() {
 void gererCoffre() {
   bool a = nouvelAppuiA();
   bool b = nouvelAppuiB();
-  bool bLong = appuiLongB(etat == NON_PROGRAMME || etat == OUVERT);
+  bool bLong = appuiLongB(etat == OUVERT);
 
   switch (etat) {
-    case NON_PROGRAMME:
+    case NON_ENREGISTRE:
+      break;
+
     case OUVERT:
-      if (a && etat == OUVERT) {
+      if (a) {
         etat = FERME;
         fermerVerrou();
       } else if (bLong) {
         commencerProgrammation();
-      } else if (a) {
-        Serial.println("A detecte : aucun code programme depuis le demarrage.");
       }
       break;
 
@@ -137,4 +165,5 @@ void gererCoffre() {
       }
       break;
   }
+  actualiserConfigurationCoffre();
 }

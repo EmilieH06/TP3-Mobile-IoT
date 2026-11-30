@@ -19,6 +19,13 @@ void viderAfficheur() {
   afficheur.setSegments(segments);
 }
 
+void afficherNonEnregistre() {
+  for (int i = 0; i < NOMBRE_CHIFFRES; i++) {
+    segments[i] = SEG_G;
+  }
+  afficheur.setSegments(segments);
+}
+
 static void afficherChiffreCourant() {
   segments[position] = afficheur.encodeDigit(chiffre);
   afficheur.setSegments(segments);

@@ -19,7 +19,7 @@ void initialiserMatrice() {
   matrix.begin();
   matrix.setTextWrap(false);
   matrix.setBrightness(BRIGHTNESS);
-  afficherCouleur(0, 255, 0);
+  afficherCouleur(0, 0, 0);
 }
 
 void afficherCouleur(int rouge, int vert, int bleu) {
