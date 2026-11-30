@@ -5,6 +5,8 @@
 #include "matrice/matrice.h"
 #include "reseau/journal.h"
 #include "reseau/reseau.h"
+#include "indicateur/indicateur.h"
+
 
 void setup() {
   Serial.begin(115200);
@@ -14,6 +16,7 @@ void setup() {
   initialiserMatrice();
   connecterWifiEtReglerHeure();
   initialiserFirebase();
+  initialiserIndicateur();
 }
 
 void loop() {
