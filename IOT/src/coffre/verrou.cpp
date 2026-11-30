@@ -7,6 +7,7 @@
 #include "afficheur/afficheur.h"
 #include "matrice/matrice.h"
 #include "reseau/journal.h"
+#include "badge/badge.h"
 
 const int BROCHE_SERVO = 25;
 static Servo servo;
@@ -29,5 +30,5 @@ void ouvrirVerrou() {
   time_t heure = time(nullptr);  // https://en.cppreference.com/w/c/chrono/time
   //servo.write(0);
   afficherCouleur(0, 255, 0);
-  journaliserEvenement("OUVERTURE", heure);
+  journaliserEvenement("OUVERTURE", heure, obtenirUidBadge());
 }

@@ -44,6 +44,10 @@ void convertirUID(uint8_t* uid, uint8_t uidLength, char* uidHex) {
   uidHex[uidLength * 2] = '\0';
 }
 
+const char* obtenirUidBadge() {
+  return uidBadgeCourant;
+}
+
 bool badgeConfirme() {
   return badgeEstConfirme;
 }

@@ -13,7 +13,6 @@
 enum EtatCoffre { 
   NON_PROGRAMME, 
   PROG_SAISIE, 
-  PROG_CONFIRMATION, 
   PROG_REUSSIE,
   PROG_REFUSEE, 
   OUVERT, 
@@ -23,7 +22,6 @@ enum EtatCoffre {
 };
 
 static EtatCoffre etat = NON_PROGRAMME;
-static int premierCode = 0;
 static int codeEnregistre = 0;
 static time_t heureChangement = 0;
 
@@ -59,18 +57,12 @@ void gererCoffre() {
     case PROG_SAISIE:
       actualiserClignotement();
       if (saisieTerminee(a, b)) {
-        premierCode = lireCodeSaisi();
-        etat = PROG_CONFIRMATION;
-        commencerSaisie();
-      }
-      break;
+        int codeSaisi = lireCodeSaisi();
+        int codeFirestore;
 
-    case PROG_CONFIRMATION:
-      actualiserClignotement();
-      if (saisieTerminee(a, b)) {
-        if (lireCodeSaisi() == premierCode) {
-          codeEnregistre = premierCode;
-          heureChangement = time(nullptr);  // https://en.cppreference.com/w/c/chrono/time
+        if (recupererCodeCoffre(codeFirestore) && codeSaisi == codeFirestore) {
+          codeEnregistre = codeFirestore;
+          heureChangement = time(nullptr); // https://en.cppreference.com/w/c/chrono/time
           etat = PROG_REUSSIE;
           clignoterCouleur(0, 255, 0, 3);
         } else {
