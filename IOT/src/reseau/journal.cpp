@@ -37,6 +37,26 @@ void initialiserFirebase() {
   Serial.println("Connexion Firebase OK");
 }
 
+bool recupererCodeCoffre(int& code) {
+  String chemin = String("coffres/") + COFFRE_ID;
+
+  if (!Firebase.Firestore.getDocument(&fbdo, FIREBASE_PROJECT_ID, "", chemin.c_str(), "")) {
+    Serial.println(fbdo.errorReason());
+    return false;
+  }
+
+  FirebaseJson document;
+  document.setJsonData(fbdo.payload());
+
+  FirebaseJsonData resultat;
+
+  if (document.get(resultat, "fields/code/stringValue")) {
+    code = resultat.stringValue.toInt();
+    return true;
+  }
+  return false;
+}
+
 StatutBadge verifierExistenceBadge(const char* uid) {
   String chemin = String("badges/") + uid;
 

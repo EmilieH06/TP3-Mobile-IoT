@@ -12,3 +12,4 @@ enum StatutBadge {
 };
 
 StatutBadge verifierExistenceBadge(const char* uid);
+bool recupererCodeCoffre(int& code);

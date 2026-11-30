@@ -97,8 +97,10 @@ void gererCoffre() {
     case FERME:
       gererBadge();
       if (badgeConfirme()) {
-        etat = SAISIE_OUVERTURE;
-        commencerSaisie();
+        if (recupererCodeCoffre(codeEnregistre)) {
+          etat = SAISIE_OUVERTURE;
+          commencerSaisie();
+        }
         badgeConfirmeReinitialise();
       }
       break;
