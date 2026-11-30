@@ -18,12 +18,14 @@ enum EtatCoffre {
   OUVERT, 
   FERME, 
   SAISIE_OUVERTURE, 
-  OUVERTURE_REFUSEE 
+  OUVERTURE_REFUSEE,
+  BADGE_AUTORISE, 
 };
 
 static EtatCoffre etat = NON_PROGRAMME;
 static int codeEnregistre = 0;
 static time_t heureChangement = 0;
+static unsigned long derniereActivite = 0;
 
 void initialiserCoffre() {
   initialiserVerrou();
@@ -90,19 +92,38 @@ void gererCoffre() {
       gererBadge();
       if (badgeConfirme()) {
         if (recupererCodeCoffre(codeEnregistre)) {
-          etat = SAISIE_OUVERTURE;
-          commencerSaisie();
+          etat = BADGE_AUTORISE;
         }
         badgeConfirmeReinitialise();
       }
       break;
+    
+    case BADGE_AUTORISE:
+      if (actualiserClignotement()) {
+        etat = SAISIE_OUVERTURE;
+        commencerSaisie();
+        derniereActivite = millis();
+      }
+      break;
 
     case SAISIE_OUVERTURE:
+      if (a || b) {
+        derniereActivite = millis();
+      }
+      if (millis() - derniereActivite >= 5000) {
+        viderAfficheur();
+        etat = FERME;
+
+        Serial.println("Inactivité détecté: retour à la fermeture");
+        break;
+      }
       if (saisieTerminee(a, b)) {
         if (lireCodeSaisi() == codeEnregistre) {
           etat = OUVERT;
           ouvrirVerrou();
         } else {
+          journaliserEvenement("CODE_ERRONE", time(nullptr), obtenirUidBadge());
+          viderAfficheur();
           etat = OUVERTURE_REFUSEE;
           clignoterCouleur(255, 0, 0, 3);
         }
