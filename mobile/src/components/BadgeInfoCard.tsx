@@ -31,7 +31,9 @@ export default function BadgeInfo({ badge }: Props) {
       <Text style={styles.vaultCard.title}>
         Id: {badge.id}
       </Text>
-
+      <Text style={styles.vaultCard.title}>
+        Votre nom: {badge.nom}
+      </Text>
       <Text style={styles.vaultCard.text}>
         État: {badge.state}
       </Text>

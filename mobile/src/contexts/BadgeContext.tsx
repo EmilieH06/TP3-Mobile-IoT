@@ -60,7 +60,7 @@ export function BadgeContextProvider({
     loadBadge();
   }, [appUser]);
 
-  async function addBadge(uid: string, name: string, coffres: string[], actif: boolean) {
+  async function addBadge(uid: string, nom: string, coffres: string[], actif: boolean) {
     try {
       if (appUser && appUser.id) {
         if (!uid.trim()) {
@@ -75,7 +75,7 @@ export function BadgeContextProvider({
         }
 
         const badgeData: Badge = {
-          name: name.trim(),
+          nom: nom.trim(),
           coffres,
           actif,
           state: BadgeState.BADGE_INCONNU,
@@ -96,7 +96,7 @@ export function BadgeContextProvider({
     }
   }
 
-  async function modifyBadge(badgeUid: string, name: string, coffres: string[], actif: boolean) {
+  async function modifyBadge(badgeUid: string, nom: string, coffres: string[], actif: boolean) {
     try {
       if (appUser && appUser.id) {
         const badgeRef = doc(db, "badges", badgeUid);
@@ -108,7 +108,7 @@ export function BadgeContextProvider({
         }
 
         const updatedData = {
-          name: name.trim(),
+          nom: nom.trim(),
           coffres,
           actif,
         };
