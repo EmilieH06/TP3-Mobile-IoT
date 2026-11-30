@@ -477,4 +477,15 @@ export const styles = {
       fontWeight: "600",
     },
   }),
+  divider: StyleSheet.create({
+    horizontal: {
+      borderWidth: 0.5,
+      borderColor:'black',
+      margin:10,
+    },
+    horizontalInvisible: {
+      borderColor:'transparent',
+      margin:6,
+    }
+  })
 };

@@ -13,7 +13,6 @@ import React, { createContext, useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { db } from "../../firebaseConfig";
 import { Badge, BadgeContextType, BadgeState } from "../types/badge";
-import { Vault } from "@/types/vault";
 
 export const BadgeContext = createContext<BadgeContextType | undefined>(
   undefined,
@@ -40,7 +39,7 @@ export function BadgeContextProvider({
 
         const q = query(
           collection(db, "badges"),
-          where("userId", "==", appUser.id),
+          where("nom", "==", appUser.firstName),
         );
 
         const querySnapshot = await getDocs(q);
@@ -61,7 +60,7 @@ export function BadgeContextProvider({
     loadBadge();
   }, [appUser]);
 
-  async function addBadge(uid: string, name: string, authorizedVaults: Vault[], active: boolean) {
+  async function addBadge(uid: string, name: string, coffres: string[], actif: boolean) {
     try {
       if (appUser && appUser.id) {
         if (!uid.trim()) {
@@ -77,8 +76,8 @@ export function BadgeContextProvider({
 
         const badgeData: Badge = {
           name: name.trim(),
-          authorizedVaults,
-          active,
+          coffres,
+          actif,
           state: BadgeState.BADGE_INCONNU,
           userId: appUser.id,
         };
@@ -97,7 +96,7 @@ export function BadgeContextProvider({
     }
   }
 
-  async function modifyBadge(badgeUid: string, name: string, authorizedVaults: Vault[], active: boolean) {
+  async function modifyBadge(badgeUid: string, name: string, coffres: string[], actif: boolean) {
     try {
       if (appUser && appUser.id) {
         const badgeRef = doc(db, "badges", badgeUid);
@@ -110,8 +109,8 @@ export function BadgeContextProvider({
 
         const updatedData = {
           name: name.trim(),
-          authorizedVaults,
-          active,
+          coffres,
+          actif,
         };
 
         await updateDoc(badgeRef, updatedData);

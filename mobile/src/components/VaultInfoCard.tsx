@@ -18,7 +18,7 @@ export default function VaultInfo({ vault }: Props) {
   return (
     <TouchableOpacity style={styles.vaultCard.container} onPress={onDetail}>
       <Text style={styles.vaultCard.title}>
-        Id: {vault.id} --- Nom: {vault.name}
+        Id: {vault.id} --- Nom: {vault.nom}
       </Text>
 
       <Text style={styles.vaultCard.text}>

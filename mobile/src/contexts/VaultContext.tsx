@@ -63,12 +63,12 @@ export function VaultContextProvider({
   }, [appUser]);
 
   function validateVault(
-    name: string,
+    nom: string,
     code: string,
     tempMin: number,
     tempMax: number
   ) {
-    if (!name.trim()) {
+    if (!nom.trim()) {
       throw new Error("Le nom est obligatoire.");
     }
 
@@ -87,7 +87,7 @@ export function VaultContextProvider({
     }
   }
 
-  async function addVault(id: string, name: string, code: string, tempMin: number, tempMax: number) {
+  async function addVault(id: string, nom: string, code: string, tempMin: number, tempMax: number) {
     try {
       if (appUser && appUser.id) {
 
@@ -95,7 +95,7 @@ export function VaultContextProvider({
           throw new Error("Id invalide.");
         }
 
-        validateVault(name, code, tempMin, tempMax);
+        validateVault(nom, code, tempMin, tempMax);
 
         const vaultRef = doc(db, "coffres", id);
 
@@ -106,7 +106,7 @@ export function VaultContextProvider({
         }
 
         const vaultData: Vault = {
-          name: name.trim(),
+          nom: nom.trim(),
           code,
           tempMin,
           tempMax,
@@ -128,10 +128,10 @@ export function VaultContextProvider({
     }
   }
 
-  async function modifyVault(vaultId: string, name: string, code: string, tempMin: number, tempMax: number) {
+  async function modifyVault(vaultId: string, nom: string, code: string, tempMin: number, tempMax: number) {
     try {
       if (appUser && appUser.id) {
-        validateVault(name, code, tempMin, tempMax);
+        validateVault(nom, code, tempMin, tempMax);
 
         const vaultRef = doc(db, "coffres", vaultId);
 
@@ -142,7 +142,7 @@ export function VaultContextProvider({
         }
 
         const updatedData = {
-          name: name.trim(),
+          nom: nom.trim(),
           code,
           tempMin,
           tempMax,
