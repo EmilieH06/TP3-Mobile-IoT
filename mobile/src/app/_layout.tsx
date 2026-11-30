@@ -1,9 +1,12 @@
 import { AuthContextProvider } from "@/contexts/AuthContext";
 import { VaultContextProvider } from "@/contexts/VaultContext";
 import { useAuth } from "@/hooks/useAuth";
+import { colors, styles } from "@/styles";
 import { Stack, router, useSegments } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 function MainLayout() {
   const { isAuthenticated } = useAuth();
@@ -22,8 +25,8 @@ function MainLayout() {
 
   if (isAuthenticated === undefined) {
     return (
-      <View style={styles.container}>
-        <ActivityIndicator />
+      <View style={styles.loading}>
+        <ActivityIndicator color={colors.primary} />
       </View>
     );
   }
@@ -39,6 +42,10 @@ function MainLayout() {
         name="login"
         options={{
           title: "Connexion",
+          headerStyle: styles.navigation.header,
+          headerTitleStyle: styles.navigation.headerTitle,
+          headerTintColor: colors.primary,
+          headerShadowVisible: false,
           //https://stackoverflow.com/questions/75961091/react-native-headerbacktitlevisible-false-not-working-in-expo-sdk-48
           headerBackButtonDisplayMode: "minimal",
         }}
@@ -47,6 +54,10 @@ function MainLayout() {
         name="register"
         options={{
           title: "S'inscrire",
+          headerStyle: styles.navigation.header,
+          headerTitleStyle: styles.navigation.headerTitle,
+          headerTintColor: colors.primary,
+          headerShadowVisible: false,
           //https://stackoverflow.com/questions/75961091/react-native-headerbacktitlevisible-false-not-working-in-expo-sdk-48
           headerBackButtonDisplayMode: "minimal",
         }}
@@ -59,17 +70,13 @@ export default function RootLayout() {
   return (
     <AuthContextProvider>
       <VaultContextProvider>
-        <MainLayout />
+        <SafeAreaView style={styles.app.safeArea} edges={["top"]}>
+          <SafeAreaProvider>
+            <StatusBar style="dark" />
+            <MainLayout />
+          </SafeAreaProvider>
+        </SafeAreaView>
       </VaultContextProvider>
     </AuthContextProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 20,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});

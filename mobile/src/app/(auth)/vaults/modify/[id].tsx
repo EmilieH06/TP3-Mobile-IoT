@@ -6,13 +6,14 @@ import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  StyleSheet,
+  ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import { colors, sizes, styles } from "@/styles";
 
 export default function ModifyVault() {
   const { modifyVault } = useVault();
@@ -52,120 +53,68 @@ export default function ModifyVault() {
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.cardContainer}>
-        <View style={styles.cardInfoContainer}>
-          <Text style={styles.label}>Nom du coffre</Text>
+    <ScrollView
+      style={styles.vaultForm.scroll}
+      contentContainerStyle={styles.vaultForm.screen}
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+    >
+      <View style={styles.vaultForm.card}>
+        <View style={styles.vaultForm.content}>
+          <Text style={styles.vaultForm.label}>Nom du coffre</Text>
           <TextInput
             value={name}
-            style={styles.textinput}
+            style={styles.vaultForm.input}
             placeholder="Nom du coffre"
-            placeholderTextColor="grey"
+            placeholderTextColor={colors.muted}
             onChangeText={setName}
           />
 
-          <Text style={styles.label}>Code d'ouverture</Text>
+          <Text style={styles.vaultForm.label}>Code d'ouverture</Text>
           <TextInput
             value={code}
-            style={styles.textinput}
+            style={styles.vaultForm.input}
             placeholder="4 chiffres"
-            placeholderTextColor="grey"
+            placeholderTextColor={colors.muted}
             onChangeText={setCode}
             maxLength={4}
           />
 
-          <Text style={styles.label}>Température minimale (°C)</Text>
+          <Text style={styles.vaultForm.label}>Température minimale (°C)</Text>
           <TextInput
             value={tempMin}
-            style={styles.textinput}
+            style={styles.vaultForm.input}
             placeholder="Température minimale"
-            placeholderTextColor="grey"
+            placeholderTextColor={colors.muted}
             onChangeText={setTempMin}
           />
 
-          <Text style={styles.label}>Température maximale (°C)</Text>
+          <Text style={styles.vaultForm.label}>Température maximale (°C)</Text>
           <TextInput
             value={tempMax}
-            style={styles.textinput}
+            style={styles.vaultForm.input}
             placeholder="Température maximale"
-            placeholderTextColor="grey"
+            placeholderTextColor={colors.muted}
             onChangeText={setTempMax}
           />
 
           <TouchableOpacity
-            style={styles.modifyButton}
+            style={styles.vaultForm.modifyButton}
             onPress={onModifyVault}
             disabled={isLoading}
           >
-            <Text style={styles.buttonText}>
-              {isLoading ? (
-                <ActivityIndicator color="#000000" />
-              ) : (
-                <MaterialCommunityIcons
-                  name="check"
-                  color="#000000"
-                  size={24}
-                />
-              )}
-            </Text>
+            {isLoading ? (
+              <ActivityIndicator color={colors.white} />
+            ) : (
+              <MaterialCommunityIcons
+                name="check"
+                color={colors.white}
+                size={sizes.icon}
+              />
+            )}
           </TouchableOpacity>
         </View>
       </View>
-    </View>
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 4,
-    paddingTop: 70,
-    backgroundColor: "#ffffff",
-  },
-  cardContainer: {
-    padding: 4,
-    backgroundColor: "#ffffff",
-    borderWidth: 1,
-    borderColor: "#929292",
-    borderRadius: 10,
-    alignItems: "center",
-    width: "100%",
-    marginBottom: 10,
-  },
-  cardInfoContainer: {
-    padding: 12,
-    backgroundColor: "#f4f4f4",
-    borderRadius: 10,
-    width: "100%",
-  },
-  textinput: {
-    backgroundColor: "#ffffff",
-    padding: 10,
-    marginVertical: 4,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: "#cdcdcd",
-  },
-  label: {
-    fontWeight: "bold",
-    marginTop: 8,
-    marginBottom: 4,
-  },
-  titleText: {
-    fontWeight: "bold",
-    fontSize: 24,
-    marginBottom: 20,
-  },
-  modifyButton: {
-    marginTop: 4,
-    backgroundColor: "#dba40c",
-    marginLeft: 4,
-    padding: 6,
-    borderRadius: 10,
-  },
-  buttonText: {
-    color: "#ffffff",
-    textAlign: "center",
-    fontWeight: "bold",
-  },
-});

@@ -1,13 +1,8 @@
 import { useAuth } from "@/hooks/useAuth";
+import { colors, styles } from "@/styles";
 import { router } from "expo-router";
 import { useState } from "react";
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 
 export default function Login() {
   const { login } = useAuth();
@@ -26,60 +21,46 @@ export default function Login() {
   }
 
   return (
-    <View style={styles.container}>
-      <TextInput
-        style={styles.textInput}
-        placeholderTextColor="grey"
-        placeholder="Adresse courriel"
-        onChangeText={setEmail}
-      >
-        {email}
-      </TextInput>
-      <TextInput
-        style={styles.textInput}
-        placeholderTextColor="grey"
-        placeholder="Mot de passe"
-        onChangeText={setPassword}
-        secureTextEntry={true}
-      >
-        {password}
-      </TextInput>
+    <ScrollView
+      style={styles.auth.scroll}
+      contentContainerStyle={styles.auth.screen}
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+    >
+      <Text style={styles.auth.brand}>COFFRE IOT</Text>
+      <View style={styles.auth.form}>
+        <Text style={styles.auth.heading}>Bon retour</Text>
+        <Text style={styles.auth.subtitle}>
+          Connectez-vous pour retrouver vos coffres.
+        </Text>
+        <TextInput
+          value={email}
+          style={styles.auth.input}
+          placeholderTextColor={colors.muted}
+          placeholder="Adresse courriel"
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+        />
+        <TextInput
+          value={password}
+          style={styles.auth.input}
+          placeholderTextColor={colors.muted}
+          placeholder="Mot de passe"
+          onChangeText={setPassword}
+          secureTextEntry={true}
+        />
 
-      <TouchableOpacity style={styles.loginButton} onPress={onLogin}>
-        <Text style={styles.loginButtonText}>Se connecter</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={styles.loginButton} onPress={onRegister}>
-        <Text style={styles.loginButtonText}>Créer un compte</Text>
-      </TouchableOpacity>
-    </View>
+        <TouchableOpacity style={styles.auth.primaryButton} onPress={onLogin}>
+          <Text style={styles.auth.primaryButtonText}>Se connecter</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.auth.secondaryButton}
+          onPress={onRegister}
+        >
+          <Text style={styles.auth.secondaryButtonText}>Créer un compte</Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 8,
-    backgroundColor: "#e3e3e3",
-    marginTop: 70,
-  },
-  loginButton: {
-    backgroundColor: "#23769f",
-    padding: 14,
-    marginTop: 4,
-    marginBottom: 10,
-    borderRadius: 10,
-  },
-  loginButtonText: {
-    color: "#ffffff",
-    textAlign: "center",
-    fontWeight: "bold",
-  },
-  textInput: {
-    backgroundColor: "#ffffff",
-    padding: 10,
-    margin: 4,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: "#cdcdcd",
-  },
-});
