@@ -2,6 +2,7 @@
 
 #include "afficheur/afficheur.h"
 #include "coffre/coffre.h"
+#include "coffre/dels.h"
 #include "matrice/matrice.h"
 #include "reseau/journal.h"
 #include "reseau/reseau.h"
@@ -12,6 +13,7 @@ void setup() {
 
   initialiserCoffre();
   initialiserAfficheur();
+  initialiserDels();
   initialiserMatrice();
   connecterWifiEtReglerHeure();
   initialiserFirebase();
