@@ -1,11 +1,7 @@
 import { useAuth } from "@/hooks/useAuth";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import {
-  Image,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { colors, sizes, styles } from "@/styles";
+import { Image, TouchableOpacity, View } from "react-native";
 
 export default function AvatarPicker() {
   const { appUserAvatar,  changeAvatar } = useAuth();
@@ -15,13 +11,13 @@ export default function AvatarPicker() {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={styles.avatar.pickerContainer}>
       <TouchableOpacity onPress={onAvatarChange}>
         {appUserAvatar?.avatar && (
           <Image
             //https://reactnative.dev/docs/image
             source={{ uri: appUserAvatar.avatar }}
-            style={styles.image}
+            style={styles.avatar.pickerImage}
           />
         )}
         {!appUserAvatar?.avatar && (
@@ -29,28 +25,12 @@ export default function AvatarPicker() {
             //https://dev.to/ajmal_hasan/using-react-native-vector-icons-in-react-native-1bem
             //https://pictogrammers.com/library/mdi/
             name="account-circle"
-            color={"#000000"}
-            size={200}
-            style={styles.avatar}
+            color={colors.primary}
+            size={sizes.avatar}
+            style={styles.avatar.pickerIcon}
           />
         )}
       </TouchableOpacity>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  image: {
-    width: 200,
-    height: 200,
-    borderRadius: 1000000000,
-  },
-  avatar: {
-    borderRadius: 1000000000,
-  },
-});

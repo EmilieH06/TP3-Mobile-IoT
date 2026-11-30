@@ -1,6 +1,7 @@
 import Header from "@/components/Header";
 import VaultInfoCard from "@/components/VaultInfoCard";
-import { StyleSheet, View, FlatList, ActivityIndicator, TouchableOpacity, Text } from "react-native";
+import { colors, styles } from "@/styles";
+import { View, FlatList, ActivityIndicator, TouchableOpacity, Text } from "react-native";
 import { useVault } from "@/hooks/useVault";
 import { router } from "expo-router";
 
@@ -13,25 +14,25 @@ export default function Vaults() {
 
   if (isLoading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator />
+      <View style={styles.loading}>
+        <ActivityIndicator color={colors.primary} />
       </View>
     );
   } else {
     return (
-      <View style={styles.container}>
+      <View style={styles.app.screen}>
         <Header title="Coffres" />
 
-        <TouchableOpacity style={styles.button} onPress={onAdd}>
-          <Text style={styles.buttonText}>Ajouter un coffre</Text>
+        <TouchableOpacity style={styles.vaultList.button} onPress={onAdd}>
+          <Text style={styles.vaultList.buttonText}>Ajouter un coffre</Text>
         </TouchableOpacity>
 
         <FlatList
           data={vaults}
-          style={styles.flatlistContainer}
+          style={styles.vaultList.list}
           keyExtractor={(vault, index) => index.toString()}
           renderItem={({ item }) => (
-            <View style={styles.cardContainer}>
+            <View style={styles.vaultList.cardWrapper}>
               <VaultInfoCard vault={item}/>
             </View>
           )}
@@ -40,46 +41,3 @@ export default function Vaults() {
     );
   }
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 4,
-    paddingTop: 8,
-    backgroundColor: "#e3e3e3",
-  },
-  flatlistContainer: {
-    //https://stackoverflow.com/questions/49426115/react-native-flatlist-not-scrolling
-    height: 350,
-  },
-  loadingContainer: {
-    flex: 1,
-    padding: 8,
-    backgroundColor: "#ffffff",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  cardContainer: {
-    padding: 8,
-    backgroundColor: "#ffffff",
-    borderWidth: 1,
-    borderColor: "#929292",
-    borderRadius: 10,
-    alignItems: "center",
-    width: "100%",
-    marginBottom: 10,
-  },
-  button: {
-    backgroundColor: "#23769f",
-    padding: 12,
-    marginTop: 4,
-    marginBottom: 10,
-    borderRadius: 10,
-    margin: 5,
-  },
-  buttonText: {
-    color: "#ffffff",
-    textAlign: "center",
-    fontWeight: "bold",
-  },
-});

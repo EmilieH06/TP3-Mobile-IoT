@@ -1,4 +1,5 @@
-import { StyleSheet, Text, TouchableOpacity } from "react-native";
+import { styles } from "@/styles";
+import { Text, TouchableOpacity } from "react-native";
 import type { Vault } from "../types/vault";
 import { router } from "expo-router";
 
@@ -15,36 +16,20 @@ export default function VaultInfo({ vault }: Props) {
   }
 
   return (
-    <TouchableOpacity style={styles.container} onPress={onDetail}>
-      <Text style={styles.title}> Id: {vault.id} --- Nom: {vault.name}</Text>
+    <TouchableOpacity style={styles.vaultCard.container} onPress={onDetail}>
+      <Text style={styles.vaultCard.title}>
+        Id: {vault.id} --- Nom: {vault.name}
+      </Text>
 
-      <Text style={styles.textList}>
+      <Text style={styles.vaultCard.text}>
         État: {vault.state}
       </Text>
-      <Text style={styles.textList}>
+      <Text style={styles.vaultCard.text}>
         Température: {vault.temperatures?.[vault.temperatures.length - 1]?.temperature}
       </Text>
-      <Text style={styles.textList}>
+      <Text style={styles.vaultCard.text}>
         Dernière modification: {vault.time}
       </Text>
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    borderRadius: 10,
-    margin: 2,
-    padding: 8,
-    backgroundColor: "#fefefe",
-    alignItems: "center",
-  },
-  textList: {
-    padding: 4,
-  },
-  title: {
-    padding: 12,
-    fontWeight: 700,
-    fontSize: 20,
-  },
-});

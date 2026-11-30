@@ -1,12 +1,7 @@
 import { useAuth } from "@/hooks/useAuth";
+import { colors, styles } from "@/styles";
 import { useState } from "react";
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import AvatarPicker from "@/components/AvatarPicker";
 
 export default function Register() {
@@ -28,84 +23,67 @@ export default function Register() {
     );
   }
   return (
-    <View style={styles.container}>
-      <AvatarPicker/>
+    <ScrollView
+      style={styles.auth.scroll}
+      contentContainerStyle={styles.auth.screen}
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+    >
+      <Text style={styles.auth.brand}>COFFRE IOT</Text>
+      <View style={styles.auth.form}>
+        <Text style={styles.auth.heading}>Créer un compte</Text>
+        <Text style={styles.auth.subtitle}>
+          Quelques détails pour commencer.
+        </Text>
+        <AvatarPicker />
 
-      <TextInput
-        style={styles.textInput}
-        placeholderTextColor="grey"
-        placeholder="Prénom"
-        onChangeText={setFirstName}
-      >
-        {firstName}
-      </TextInput>
-      <TextInput
-        style={styles.textInput}
-        placeholderTextColor="grey"
-        placeholder="Nom de famille"
-        onChangeText={setLastName}
-      >
-        {lastName}
-      </TextInput>
-      <TextInput
-        style={styles.textInput}
-        placeholderTextColor="grey"
-        placeholder="Adresse courriel"
-        onChangeText={setEmail}
-      >
-        {email}
-      </TextInput>
-      <TextInput
-        style={styles.textInput}
-        placeholderTextColor="grey"
-        placeholder="Mot de passe"
-        onChangeText={setPassword}
-        secureTextEntry={true}
-      >
-        {password}
-      </TextInput>
-      <TextInput
-        style={styles.textInput}
-        placeholderTextColor="grey"
-        placeholder="Confirmation du mot de passe"
-        onChangeText={setPasswordConfirmation}
-        secureTextEntry={true}
-      >
-        {passwordConfirmation}
-      </TextInput>
+        <TextInput
+          value={firstName}
+          style={styles.auth.input}
+          placeholderTextColor={colors.muted}
+          placeholder="Prénom"
+          onChangeText={setFirstName}
+        />
+        <TextInput
+          value={lastName}
+          style={styles.auth.input}
+          placeholderTextColor={colors.muted}
+          placeholder="Nom de famille"
+          onChangeText={setLastName}
+        />
+        <TextInput
+          value={email}
+          style={styles.auth.input}
+          placeholderTextColor={colors.muted}
+          placeholder="Adresse courriel"
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+        />
+        <TextInput
+          value={password}
+          style={styles.auth.input}
+          placeholderTextColor={colors.muted}
+          placeholder="Mot de passe"
+          onChangeText={setPassword}
+          secureTextEntry={true}
+        />
+        <TextInput
+          value={passwordConfirmation}
+          style={styles.auth.input}
+          placeholderTextColor={colors.muted}
+          placeholder="Confirmation du mot de passe"
+          onChangeText={setPasswordConfirmation}
+          secureTextEntry={true}
+        />
 
-      <TouchableOpacity style={styles.loginButton} onPress={onRegister}>
-        <Text style={styles.loginButtonText}>S'inscrire</Text>
-      </TouchableOpacity>
-    </View>
+        <TouchableOpacity
+          style={styles.auth.primaryButton}
+          onPress={onRegister}
+        >
+          <Text style={styles.auth.primaryButtonText}>S'inscrire</Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 8,
-    backgroundColor: "#e3e3e3",
-    marginTop: 70,
-  },
-  loginButton: {
-    backgroundColor: "#23769f",
-    padding: 14,
-    marginTop: 4,
-    marginBottom: 10,
-    borderRadius: 10,
-  },
-  loginButtonText: {
-    color: "#ffffff",
-    textAlign: "center",
-    fontWeight: "bold",
-  },
-  textInput: {
-    backgroundColor: "#ffffff",
-    padding: 10,
-    margin: 4,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: "#cdcdcd",
-  },
-});
