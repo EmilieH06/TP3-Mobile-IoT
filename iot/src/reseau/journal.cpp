@@ -15,6 +15,9 @@ FirebaseConfig config;
 bool firebaseInitialise = false;
 
 void initialiserFirebase() {
+  if (firebaseInitialise) {
+    return;
+  }
   if (!FIREBASE_API_KEY[0] || !FIREBASE_PROJECT_ID[0] || !COFFRE_ID[0]) {
     Serial.println("Configure Firestore dans include/secrets.h.");
     return;
@@ -35,7 +38,18 @@ void initialiserFirebase() {
   Firebase.begin(&config, &auth);
   Firebase.reconnectWiFi(true);
   firebaseInitialise = true;
-  Serial.println("Connexion Firebase OK");
+  Serial.println("Authentification Firebase initialisee.");
+}
+
+void gererFirebase() {
+  static unsigned long derniereTentative = millis();
+  const unsigned long INTERVALLE_REESSAI = 10000UL;
+
+  if (!firebaseInitialise && WiFi.status() == WL_CONNECTED &&
+      millis() - derniereTentative >= INTERVALLE_REESSAI) {
+    initialiserFirebase();
+    derniereTentative = millis();
+  }
 }
 
 bool firebaseEstPret() {

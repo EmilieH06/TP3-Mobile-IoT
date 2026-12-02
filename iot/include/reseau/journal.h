@@ -3,6 +3,7 @@
 #include <time.h>
 
 void initialiserFirebase();
+void gererFirebase();
 bool firebaseEstPret();
 void journaliserEvenement(const char* type, time_t heure, const char* uidBadge = nullptr);
 
