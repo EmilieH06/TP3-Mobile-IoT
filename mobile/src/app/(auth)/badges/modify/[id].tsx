@@ -1,22 +1,18 @@
-
 import { useBadge } from "@/hooks/useBadge";
 import { useVault } from "@/hooks/useVault";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { Checkbox } from "expo-checkbox";
 import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   ScrollView,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
-  Switch,
 } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { colors, sizes, styles } from "@/styles";
+import BadgeForm from "@/components/BadgeForm";
 
 export default function ModifyBadge() {
   const { modifyBadge, deleteBadge } = useBadge();
@@ -89,58 +85,15 @@ export default function ModifyBadge() {
     >
       <View style={styles.vaultForm.card}>
         <View style={styles.vaultForm.content}>
-          <Text style={styles.vaultForm.label}>Nom d&apos;utilisateur</Text>
-          <TextInput
-            value={name}
-            style={styles.vaultForm.input}
-            placeholder="Nom d'utilisateur"
-            placeholderTextColor={colors.muted}
-            onChangeText={setName}
+          <BadgeForm
+            name={name}
+            setName={setName}
+            active={active}
+            setActive={setActive}
+            vaults={vaults}
+            toggleVault={toggleVault}
+            availableVaults={availableVaults}
           />
-
-          <Text style={styles.vaultForm.label}>Activité du badge</Text>
-          <View style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            paddingVertical: 12,
-          }}>
-            <Text>
-              {active ? "Actif" : "Inactif"}
-            </Text>
-
-            <Switch
-              //https://reactnative.dev/docs/switch
-              value={active}
-              onValueChange={setActive}
-              trackColor={{
-                false: "#cbd5E1",
-                true: colors.primary,
-              }}
-              thumbColor={active ? "cbd5E1" : colors.primary}
-              ios_backgroundColor="#cbd5E1"
-            />
-          </View>
-
-          <Text style={styles.vaultForm.label}>Coffres associés aux badges</Text>
-          {availableVaults.map((vault) => (
-            <View
-              key={vault.id}
-              style={styles.vaultForm.badgeAvailableVaultForm}
-            >
-              <View>
-                <Text style={styles.vaultForm.label}>{vault.id}</Text>
-                <Text style={styles.vaultForm.content}>{vault.nom}</Text>
-              </View>
-              <Checkbox
-                //https://docs.expo.dev/versions/latest/sdk/checkbox/
-                style={styles.vaultForm.checkbox}
-                value={vaults.includes(vault.id!)}
-                onValueChange={() => toggleVault(vault.id!)}
-                color={colors.primary}
-              />
-            </View>
-          ))}
 
           <TouchableOpacity
             style={styles.vaultForm.modifyButton}

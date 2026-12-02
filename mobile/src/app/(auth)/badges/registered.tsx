@@ -3,7 +3,7 @@ import { colors, styles } from "@/styles";
 import { View, FlatList, ActivityIndicator } from "react-native";
 import { useBadge } from "@/hooks/useBadge";
 
-export default function Badges() {
+export default function RegisteredBadges() {
   const {isLoading, badges} = useBadge();
 
   if (isLoading) {
