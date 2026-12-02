@@ -6,12 +6,19 @@ import type { Vault } from "../types/vault";
 import VaultInfoCard from "@/components/VaultInfoCard";
 import { useVault } from "@/hooks/useVault";
 import { router } from "expo-router";
+import { Timestamp } from "firebase/firestore";
 
 type Props = {
   badge: Badge;
+  event: {
+    state: string;
+    //https://firebase.google.com/docs/firestore/pipelines/functions/timestamp-functions?hl=fr
+    //https://stackoverflow.com/questions/34718668/firebase-timestamp-to-date-and-time
+    horodatage: Timestamp;
+  };
 };
 
-export default function BadgeInfo({ badge }: Props) {
+export default function BadgeInfo({ badge, event }: Props) {
   const [vaults, setVaults] = useState<Vault[] | undefined>();
   const {getVaultById} = useVault();
 
@@ -43,10 +50,7 @@ export default function BadgeInfo({ badge }: Props) {
         Votre nom: {badge.nom}
       </Text>
       <Text style={styles.vaultCard.text}>
-        État: {badge.state}
-      </Text>
-      <Text style={styles.vaultCard.text}>
-        Activité: {badge.actif ? "Actif" : "Inactif"}
+        État: {badge.actif ? "Actif" : "Inactif"}
       </Text>
       <Text style={styles.vaultCard.text}>
         Coffres accessibles avec ce badge:
@@ -58,7 +62,7 @@ export default function BadgeInfo({ badge }: Props) {
         keyExtractor={(vault, index) => index.toString()}
         renderItem={({ item }) => (
           <View style={styles.vaultList.cardWrapper}>
-            <VaultInfoCard vault={item}/>
+            <VaultInfoCard vault={item} event={event}/>
           </View>
         )}
       />

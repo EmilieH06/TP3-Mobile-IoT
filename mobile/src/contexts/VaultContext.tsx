@@ -14,7 +14,7 @@ import {
 import React, { createContext, useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { db } from "../../firebaseConfig";
-import { Vault, VaultContextType, VaultState } from "../types/vault";
+import { Vault, VaultContextType } from "../types/vault";
 
 export const VaultContext = createContext<VaultContextType | undefined>(
   undefined,
@@ -110,7 +110,6 @@ export function VaultContextProvider({
           code,
           tempMin,
           tempMax,
-          state: VaultState.Ouvert,
           userId: appUser.id,
         };
 

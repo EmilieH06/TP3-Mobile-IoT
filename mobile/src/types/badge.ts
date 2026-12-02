@@ -6,7 +6,6 @@ export enum BadgeState {
 export interface Badge {
   id?: string;
   nom: string;
-  state: BadgeState;
   coffres: string[];
   actif: boolean;
   userId: string;

@@ -14,12 +14,11 @@ export interface Temperature {
 export interface Vault {
   id?: string;
   nom: string;
-  state: VaultState;
   code: string;
   temperatures?: Temperature[];
   tempMin?: number;
   tempMax?: number;
-  time?: string;
+  dateCreation?: string;
   userId: string;
 }
 

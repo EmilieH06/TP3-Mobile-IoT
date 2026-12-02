@@ -13,7 +13,7 @@ import {
 import React, { createContext, useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { db } from "../../firebaseConfig";
-import { Badge, BadgeContextType, BadgeState } from "../types/badge";
+import { Badge, BadgeContextType } from "../types/badge";
 
 export const BadgeContext = createContext<BadgeContextType | undefined>(
   undefined,
@@ -72,14 +72,13 @@ export function BadgeContextProvider({
         const badgeExists = await getDoc(badgeRef);
 
         if (badgeExists.exists()) {
-          throw new Error("Cet identifiant de badge existe déjà."); // mettre le plus recent ici
+          throw new Error("Cet identifiant de badge existe déjà.");
         }
 
         const badgeData: Badge = {
           nom: nom.trim(),
           coffres,
           actif,
-          state: BadgeState.BADGE_INCONNU,
           userId: appUser.id,
         };
 
