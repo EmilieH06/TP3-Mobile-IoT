@@ -1,10 +1,11 @@
 import { styles } from "@/styles";
-import { Text, View, FlatList } from "react-native";
+import { Text, View, FlatList, TouchableOpacity } from "react-native";
 import { useState, useEffect } from "react";
 import type { Badge } from "../types/badge";
 import type { Vault } from "../types/vault";
 import VaultInfoCard from "@/components/VaultInfoCard";
 import { useVault } from "@/hooks/useVault";
+import { router } from "expo-router";
 
 type Props = {
   badge: Badge;
@@ -13,6 +14,13 @@ type Props = {
 export default function BadgeInfo({ badge }: Props) {
   const [vaults, setVaults] = useState<Vault[] | undefined>();
   const {getVaultById} = useVault();
+
+  function onModify() {
+    router.push({
+      pathname: "/(auth)/badges/modify/[id]",
+      params: { id: badge!.id! },
+    })
+  }
 
   useEffect(() => {
     const fetchVaults = async () => {
@@ -54,6 +62,10 @@ export default function BadgeInfo({ badge }: Props) {
           </View>
         )}
       />
+      
+      <TouchableOpacity style={styles.vaultList.button} onPress={onModify}>
+        <Text style={styles.vaultList.buttonText}>Modifier</Text>
+      </TouchableOpacity>
     </View>
   );
 }

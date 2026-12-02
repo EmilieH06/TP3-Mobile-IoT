@@ -57,6 +57,18 @@ export default function AppLayout() {
           headerBackButtonDisplayMode: "minimal",
         }}
       />
+      <Stack.Screen
+        name="badges/modify/[id]"
+        options={{
+          title: "Modifier le badge",
+          headerStyle: styles.navigation.header,
+          headerTitleStyle: styles.navigation.headerTitle,
+          headerTintColor: colors.primary,
+          headerShadowVisible: false,
+          //https://stackoverflow.com/questions/75961091/react-native-headerbacktitlevisible-false-not-working-in-expo-sdk-48
+          headerBackButtonDisplayMode: "minimal",
+        }}
+      />
     </Stack>
   );
 }

@@ -39,7 +39,7 @@ export function BadgeContextProvider({
 
         const q = query(
           collection(db, "badges"),
-          where("nom", "==", appUser.firstName),
+          where("userId", "==", appUser.id),
         );
 
         const querySnapshot = await getDocs(q);

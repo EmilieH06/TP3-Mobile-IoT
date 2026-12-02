@@ -389,6 +389,15 @@ export const styles = {
       backgroundColor: colors.warning,
       borderRadius: 14,
     },
+    checkbox: {
+      margin: 8,
+    },
+    badgeAvailableVaultForm: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: 10,
+    }
   }),
   profile: StyleSheet.create({
     screen: {
