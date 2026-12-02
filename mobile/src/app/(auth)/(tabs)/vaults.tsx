@@ -4,9 +4,14 @@ import { colors, styles } from "@/styles";
 import { View, FlatList, ActivityIndicator, TouchableOpacity, Text } from "react-native";
 import { useVault } from "@/hooks/useVault";
 import { router } from "expo-router";
+import { Timestamp } from "firebase/firestore";// temporaire // il faut les événements
 
 export default function Vaults() {
   const {isLoading, vaults} = useVault();
+
+  const event = {state: "Ouverture", 
+    horodatage: Timestamp.fromDate(new Date(2026, 10, 29, 17, 0, 50))
+    }// temporaire // il faut les événements
 
   function onAdd() {
     router.push("/(auth)/vaults/create")
@@ -33,7 +38,7 @@ export default function Vaults() {
           keyExtractor={(vault, index) => index.toString()}
           renderItem={({ item }) => (
             <View style={styles.vaultList.cardWrapper}>
-              <VaultInfoCard vault={item}/>
+              <VaultInfoCard vault={item} event={event}/>
             </View>
           )}
         />

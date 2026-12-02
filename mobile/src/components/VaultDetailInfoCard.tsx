@@ -10,7 +10,7 @@ export default function VaultDetailInfo({ vault }: Props) {
   return (
     <View style={styles.vaultDetail.container}>
       <Text style={styles.vaultDetail.title}>
-        Id: {vault.id} --- Nom: {vault.name}
+        Id: {vault.id} --- Nom: {vault.nom}
       </Text>
     </View>
   );
