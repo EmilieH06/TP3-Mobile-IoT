@@ -19,7 +19,7 @@ import { useLocalSearchParams } from "expo-router";
 import { colors, sizes, styles } from "@/styles";
 
 export default function ModifyBadge() {
-  const { modifyBadge } = useBadge();
+  const { modifyBadge, deleteBadge } = useBadge();
   const { vaults: availableVaults } = useVault();
   const { id } = useLocalSearchParams<{ id: string }>();
 
@@ -50,6 +50,34 @@ export default function ModifyBadge() {
     } finally {
       setIsLoading(false);
     }
+  }
+
+  async function onDeleteBadge() {
+    //https://reactnative.dev/docs/0.81/alert
+    Alert.alert(
+      "Supprimer le badge",
+      "Voulez-vous supprimer ce badge?",
+      [
+        {
+          text: "Annuler",
+          style: "cancel",
+        },
+        {
+          text: "Supprimer",
+          style: "destructive",
+          onPress: async () => {
+            setIsLoading(true);
+
+            try {
+              await deleteBadge(id);
+              router.back();
+            } finally {
+              setIsLoading(false);
+            }
+          },
+        },
+      ]
+    );
   }
 
   return (
@@ -124,6 +152,21 @@ export default function ModifyBadge() {
             ) : (
               <MaterialCommunityIcons
                 name="check"
+                color={colors.white}
+                size={sizes.icon}
+              />
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.vaultForm.deleteButton}
+            onPress={onDeleteBadge}
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <ActivityIndicator color={colors.white} />
+            ) : (
+              <MaterialCommunityIcons
+                name="trash-can"
                 color={colors.white}
                 size={sizes.icon}
               />

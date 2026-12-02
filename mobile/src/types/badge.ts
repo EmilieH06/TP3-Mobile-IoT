@@ -17,5 +17,6 @@ export type BadgeContextType = {
   badges: Badge[];
   addBadge: (uid: string, name: string, coffres: string[], actif: boolean) => void;
   modifyBadge: (badgeUid: string, name: string, coffres: string[], actif: boolean) => void;
+  deleteBadge: (badgeUid: string) => void;
   getBadgeById: (badgeUid: string) => Badge | undefined;
 };

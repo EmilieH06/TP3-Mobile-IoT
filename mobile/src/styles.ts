@@ -385,8 +385,16 @@ export const styles = {
       minHeight: 50,
       alignItems: "center",
       justifyContent: "center",
-      marginTop: 20,
+      marginTop: 10,
       backgroundColor: colors.warning,
+      borderRadius: 14,
+    },
+    deleteButton: {
+      minHeight: 50,
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: 10,
+      backgroundColor: colors.danger,
       borderRadius: 14,
     },
     checkbox: {

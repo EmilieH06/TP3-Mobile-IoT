@@ -8,6 +8,7 @@ import {
   getDoc,
   setDoc,
   updateDoc,
+  deleteDoc,
 } from "firebase/firestore";
 import React, { createContext, useEffect, useState } from "react";
 import { Alert } from "react-native";
@@ -129,6 +130,21 @@ export function BadgeContextProvider({
       Alert.alert("An unexpected error occured");
     }
   }
+  
+  async function deleteBadge(badgeUid: string) {
+    try {
+      if (appUser && appUser.id) {
+        //https://firebase.google.com/docs/firestore/manage-data/delete-data?hl=fr
+        await deleteDoc(doc(db, "badges", badgeUid));
+
+        setBadge((current) =>
+          current.filter((badge) => badge.id !== badgeUid),
+        );
+      }
+    } catch {
+      Alert.alert("An unexpected error occured");
+    }
+  }
 
   function getBadgeById(badgeUid: string) {
     return badges.find((badge) => badge.id === badgeUid);
@@ -141,6 +157,7 @@ export function BadgeContextProvider({
         badges,
         addBadge,
         modifyBadge,
+        deleteBadge,
         getBadgeById,
       }}
     >
