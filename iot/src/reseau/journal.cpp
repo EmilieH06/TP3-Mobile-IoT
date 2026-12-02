@@ -56,6 +56,12 @@ bool firebaseEstPret() {
   return firebaseInitialise && Firebase.ready();
 }
 
+static bool formaterHorodatageUtc(time_t heure, char* horodatage, size_t taille) {
+  struct tm heureUtc;
+  return heure > 0 && gmtime_r(&heure, &heureUtc) &&
+         strftime(horodatage, taille, "%Y-%m-%dT%H:%M:%SZ", &heureUtc);
+}
+
 StatutConfiguration recupererConfigurationCoffre(ConfigurationCoffre& configuration) {
   if (!firebaseEstPret()) {
     Serial.println("Configuration non lue : Firebase indisponible.");
@@ -111,6 +117,38 @@ StatutConfiguration recupererConfigurationCoffre(ConfigurationCoffre& configurat
   }
   configuration = nouvelleConfiguration;
   return CONFIGURATION_TROUVEE;
+}
+
+bool envoyerMesure(float temperature, time_t heure) {
+  if (!firebaseEstPret()) {
+    Serial.println("Mesure non envoyee : Firebase indisponible.");
+    return false;
+  }
+  if (!isfinite(temperature) || heure <= 0) {
+    Serial.println("Mesure non envoyee : temperature ou horodatage invalide.");
+    return false;
+  }
+
+  char horodatage[21];
+  if (!formaterHorodatageUtc(heure, horodatage, sizeof(horodatage))) {
+    Serial.println("Mesure non envoyee : horodatage invalide.");
+    return false;
+  }
+
+  FirebaseJson document;
+  document.set("fields/coffre/stringValue", COFFRE_ID);
+  document.set("fields/temperature/doubleValue", temperature);
+  document.set("fields/horodatage/timestampValue", horodatage);
+
+  if (Firebase.Firestore.createDocument(&fbdo, FIREBASE_PROJECT_ID, "",
+                                        "mesures", document.raw())) {
+    Serial.println("Mesure de temperature envoyee.");
+    return true;
+  }
+
+  Serial.print("Ecriture de la mesure impossible : ");
+  Serial.println(fbdo.errorReason());
+  return false;
 }
 
 bool recupererCodeCoffre(int& code) {
@@ -184,12 +222,8 @@ void journaliserEvenement(const char* type, time_t heure, const char* uidBadge) 
     return;
   }
 
-  // Firestore attend une date RFC 3339 en UTC, par exemple 2026-11-21T19:30:00Z.
-  // https://firebase.google.com/docs/firestore/reference/rest/v1/Value
   char horodatage[21];
-  struct tm heureUtc;
-  if (!gmtime_r(&heure, &heureUtc) ||
-      !strftime(horodatage, sizeof(horodatage), "%Y-%m-%dT%H:%M:%SZ", &heureUtc)) {
+  if (!formaterHorodatageUtc(heure, horodatage, sizeof(horodatage))) {
     Serial.println("Evenement non envoye : horodatage invalide.");
     return;
   }

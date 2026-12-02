@@ -26,9 +26,6 @@ enum EtatCoffre {
 static EtatCoffre etat = NON_ENREGISTRE;
 static int codeEnregistre = 0;
 static ConfigurationCoffre configuration;
-static const unsigned long INTERVALLE_CONFIGURATION = 60000;
-static unsigned long derniereLectureConfiguration = 0;
-static bool configurationDemandee = false;
 static time_t heureChangement = 0;
 static unsigned long derniereActivite = 0;
 
@@ -42,21 +39,14 @@ void actualiserConfigurationCoffre() {
   if (!firebaseEstPret()) {
     return;
   }
-  unsigned long maintenant = millis();
-  if (configurationDemandee &&
-      maintenant - derniereLectureConfiguration < INTERVALLE_CONFIGURATION) {
-    return;
-  }
-  derniereLectureConfiguration = maintenant;
-  configurationDemandee = true;
-
-  if (recupererConfigurationCoffre(configuration) == CONFIGURATION_TROUVEE &&
-      etat == NON_ENREGISTRE) {
+  if (recupererConfigurationCoffre(configuration) == CONFIGURATION_TROUVEE) {
     codeEnregistre = configuration.code;
-    etat = OUVERT;
-    afficherCoffreJumele();
-    viderAfficheur();
-    Serial.println("Coffre jumele et OUVERT : pret pour le bouton A.");
+    if (etat == NON_ENREGISTRE) {
+      etat = OUVERT;
+      afficherCoffreJumele();
+      viderAfficheur();
+      Serial.println("Coffre jumele et OUVERT : pret pour le bouton A.");
+    }
   }
 }
 
@@ -165,5 +155,4 @@ void gererCoffre() {
       }
       break;
   }
-  actualiserConfigurationCoffre();
 }

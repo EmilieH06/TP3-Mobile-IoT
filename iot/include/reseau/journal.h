@@ -6,6 +6,7 @@ void initialiserFirebase();
 void gererFirebase();
 bool firebaseEstPret();
 void journaliserEvenement(const char* type, time_t heure, const char* uidBadge = nullptr);
+bool envoyerMesure(float temperature, time_t heure);
 
 struct ConfigurationCoffre {
   int code;

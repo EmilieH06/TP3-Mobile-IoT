@@ -7,6 +7,7 @@
 #include "reseau/journal.h"
 #include "reseau/reseau.h"
 #include "badge/badge.h"
+#include "capteurs/surveillance.h"
 
 void setup() {
   Serial.begin(115200);
@@ -18,10 +19,13 @@ void setup() {
   initialiserMatrice();
   connecterWifiEtReglerHeure();
   initialiserFirebase();
+  actualiserConfigurationCoffre();
+  initialiserSurveillance();
   initialiserBadge();
 }
 
 void loop() {
   gererFirebase();
   gererCoffre();
+  gererSurveillance();
 }
