@@ -13,6 +13,7 @@ void setup() {
 
   initialiserCoffre();
   initialiserAfficheur();
+  afficherNonEnregistre();
   initialiserDels();
   initialiserMatrice();
   connecterWifiEtReglerHeure();
@@ -21,5 +22,6 @@ void setup() {
 }
 
 void loop() {
+  gererFirebase();
   gererCoffre();
 }

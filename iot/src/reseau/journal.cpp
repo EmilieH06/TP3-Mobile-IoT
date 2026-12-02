@@ -3,6 +3,7 @@
 #include <Arduino.h>
 #include <Firebase_ESP_Client.h>
 #include <WiFi.h>
+#include <math.h>
 #include "addons/TokenHelper.h"
 #include "addons/RTDBHelper.h"
 
@@ -14,6 +15,9 @@ FirebaseConfig config;
 bool firebaseInitialise = false;
 
 void initialiserFirebase() {
+  if (firebaseInitialise) {
+    return;
+  }
   if (!FIREBASE_API_KEY[0] || !FIREBASE_PROJECT_ID[0] || !COFFRE_ID[0]) {
     Serial.println("Configure Firestore dans include/secrets.h.");
     return;
@@ -34,15 +38,39 @@ void initialiserFirebase() {
   Firebase.begin(&config, &auth);
   Firebase.reconnectWiFi(true);
   firebaseInitialise = true;
-  Serial.println("Connexion Firebase OK");
+  Serial.println("Authentification Firebase initialisee.");
 }
 
-bool recupererCodeCoffre(int& code) {
+void gererFirebase() {
+  static unsigned long derniereTentative = millis();
+  const unsigned long INTERVALLE_REESSAI = 10000UL;
+
+  if (!firebaseInitialise && WiFi.status() == WL_CONNECTED &&
+      millis() - derniereTentative >= INTERVALLE_REESSAI) {
+    initialiserFirebase();
+    derniereTentative = millis();
+  }
+}
+
+bool firebaseEstPret() {
+  return firebaseInitialise && Firebase.ready();
+}
+
+StatutConfiguration recupererConfigurationCoffre(ConfigurationCoffre& configuration) {
+  if (!firebaseEstPret()) {
+    Serial.println("Configuration non lue : Firebase indisponible.");
+    return CONFIGURATION_ERREUR;
+  }
+
   String chemin = String("coffres/") + COFFRE_ID;
 
   if (!Firebase.Firestore.getDocument(&fbdo, FIREBASE_PROJECT_ID, "", chemin.c_str(), "")) {
-    Serial.println(fbdo.errorReason());
-    return false;
+    if (fbdo.httpCode() == 404) {
+      Serial.println("Coffre non enregistre : document Firestore absent.");
+      return CONFIGURATION_ABSENTE;
+    }
+    Serial.println("Lecture de la configuration impossible : " + fbdo.errorReason());
+    return CONFIGURATION_ERREUR;
   }
 
   FirebaseJson document;
@@ -50,11 +78,48 @@ bool recupererCodeCoffre(int& code) {
 
   FirebaseJsonData resultat;
 
-  if (document.get(resultat, "fields/code/stringValue")) {
-    code = resultat.stringValue.toInt();
-    return true;
+  if (!document.get(resultat, "fields/code/stringValue") || resultat.stringValue.length() != 4) {
+    Serial.println("Configuration invalide : le code doit contenir quatre chiffres.");
+    return CONFIGURATION_ERREUR;
   }
-  return false;
+  String code = resultat.stringValue;
+  for (size_t i = 0; i < code.length(); i++) {
+    if (code[i] < '0' || code[i] > '9') {
+      Serial.println("Configuration invalide : le code doit contenir quatre chiffres.");
+      return CONFIGURATION_ERREUR;
+    }
+  }
+
+  ConfigurationCoffre nouvelleConfiguration;
+  nouvelleConfiguration.code = code.toInt();
+  if (!document.get(resultat, "fields/tempMin/doubleValue") &&
+      !document.get(resultat, "fields/tempMin/integerValue")) {
+    Serial.println("Configuration invalide : tempMin manquante.");
+    return CONFIGURATION_ERREUR;
+  }
+  nouvelleConfiguration.tempMin = resultat.to<double>();
+  if (!document.get(resultat, "fields/tempMax/doubleValue") &&
+      !document.get(resultat, "fields/tempMax/integerValue")) {
+    Serial.println("Configuration invalide : tempMax manquante.");
+    return CONFIGURATION_ERREUR;
+  }
+  nouvelleConfiguration.tempMax = resultat.to<double>();
+  if (!isfinite(nouvelleConfiguration.tempMin) || !isfinite(nouvelleConfiguration.tempMax) ||
+      nouvelleConfiguration.tempMin >= nouvelleConfiguration.tempMax) {
+    Serial.println("Configuration invalide : limites de temperature incoherentes.");
+    return CONFIGURATION_ERREUR;
+  }
+  configuration = nouvelleConfiguration;
+  return CONFIGURATION_TROUVEE;
+}
+
+bool recupererCodeCoffre(int& code) {
+  ConfigurationCoffre configuration;
+  if (recupererConfigurationCoffre(configuration) != CONFIGURATION_TROUVEE) {
+    return false;
+  }
+  code = configuration.code;
+  return true;
 }
 
 StatutBadge verifierExistenceBadge(const char* uid) {

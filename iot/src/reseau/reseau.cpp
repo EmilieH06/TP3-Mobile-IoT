@@ -14,7 +14,6 @@ void connecterWifiEtReglerHeure() {
 
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   Serial.print("Connexion au Wi-Fi");
-
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
     Serial.print(".");
@@ -24,7 +23,6 @@ void connecterWifiEtReglerHeure() {
 
   // https://github.com/espressif/arduino-esp32/blob/master/libraries/ESP32/examples/Time/SimpleTime/SimpleTime.ino
   configTime(0, 0, "pool.ntp.org", "time.nist.gov");
-
   struct tm heure;
   while (!getLocalTime(&heure, 1000)) {
     Serial.println("Attente de la synchronisation de l'heure...");

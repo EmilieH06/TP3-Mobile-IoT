@@ -25,3 +25,7 @@ void afficherCoffreFerme() {
   digitalWrite(DEL1_PIN, LOW);
   digitalWrite(DEL2_PIN, HIGH);
 }
+
+void afficherCoffreJumele() {
+  digitalWrite(DEL3_PIN, HIGH);
+}
