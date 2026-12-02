@@ -19,12 +19,12 @@ void setup() {
   initialiserMatrice();
   connecterWifiEtReglerHeure();
   initialiserFirebase();
-  actualiserConfigurationCoffre();
   initialiserSurveillance();
   initialiserBadge();
 }
 
 void loop() {
+  gererFirebase();
   gererCoffre();
   gererSurveillance();
 }
