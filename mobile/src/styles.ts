@@ -385,10 +385,27 @@ export const styles = {
       minHeight: 50,
       alignItems: "center",
       justifyContent: "center",
-      marginTop: 20,
+      marginTop: 10,
       backgroundColor: colors.warning,
       borderRadius: 14,
     },
+    deleteButton: {
+      minHeight: 50,
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: 10,
+      backgroundColor: colors.danger,
+      borderRadius: 14,
+    },
+    checkbox: {
+      margin: 8,
+    },
+    badgeAvailableVaultForm: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: 10,
+    }
   }),
   profile: StyleSheet.create({
     screen: {
@@ -477,4 +494,15 @@ export const styles = {
       fontWeight: "600",
     },
   }),
+  divider: StyleSheet.create({
+    horizontal: {
+      borderWidth: 0.5,
+      borderColor:'black',
+      margin:10,
+    },
+    horizontalInvisible: {
+      borderColor:'transparent',
+      margin:6,
+    }
+  })
 };

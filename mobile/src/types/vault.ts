@@ -13,21 +13,20 @@ export interface Temperature {
 
 export interface Vault {
   id?: string;
-  name: string;
-  state: VaultState;
+  nom: string;
   code: string;
   temperatures?: Temperature[];
   tempMin?: number;
   tempMax?: number;
-  time?: string;
+  dateCreation?: string;
   userId: string;
 }
 
 export type VaultContextType = {
   isLoading: boolean;
   vaults: Vault[];
-  addVault: (id: string, name: string, code: string, tempMin: number, tempMax: number) => void;
-  modifyVault: (vaultId: string, name: string, code: string, tempMin: number, tempMax: number) => void;
+  addVault: (id: string, nom: string, code: string, tempMin: number, tempMax: number) => void;
+  modifyVault: (vaultId: string, nom: string, code: string, tempMin: number, tempMax: number) => void;
   getVaultById: (vaultId: string) => Vault | undefined;
   getTemperatures: (vaultId: string) => Promise<Temperature[]>;
 };
