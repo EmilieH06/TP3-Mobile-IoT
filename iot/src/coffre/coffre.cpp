@@ -13,20 +13,15 @@
 
 enum EtatCoffre { 
   NON_ENREGISTRE,
-  PROG_SAISIE, 
-  PROG_REUSSIE,
-  PROG_REFUSEE, 
   OUVERT, 
   FERME, 
-  SAISIE_OUVERTURE, 
+  SAISIE_CODE,
   OUVERTURE_REFUSEE,
   BADGE_AUTORISE, 
 };
 
 static EtatCoffre etat = NON_ENREGISTRE;
 static int codeEnregistre = 0;
-static ConfigurationCoffre configuration;
-static time_t heureChangement = 0;
 static unsigned long derniereActivite = 0;
 
 void initialiserCoffre() {
@@ -34,12 +29,14 @@ void initialiserCoffre() {
   initialiserBoutons();
 }
 
-void actualiserConfigurationCoffre() {
-  // Firebase.ready() doit aussi etre appele entre les lectures pour renouveler le jeton.
-  if (!firebaseEstPret()) {
-    return;
-  }
-  if (recupererConfigurationCoffre(configuration) == CONFIGURATION_TROUVEE) {
+bool coffreEstFerme() {
+  return etat == FERME || etat == BADGE_AUTORISE ||
+         etat == SAISIE_CODE || etat == OUVERTURE_REFUSEE;
+}
+
+StatutConfiguration actualiserConfigurationCoffre(ConfigurationCoffre& configuration) {
+  StatutConfiguration resultat = recupererConfigurationCoffre(configuration);
+  if (resultat == CONFIGURATION_TROUVEE) {
     codeEnregistre = configuration.code;
     if (etat == NON_ENREGISTRE) {
       etat = OUVERT;
@@ -48,18 +45,12 @@ void actualiserConfigurationCoffre() {
       Serial.println("Coffre jumele et OUVERT : pret pour le bouton A.");
     }
   }
-}
-
-static void commencerProgrammation() {
-  etat = PROG_SAISIE;
-  clignoterCouleur(255, 80, 0);
-  commencerSaisie();
+  return resultat;
 }
 
 void gererCoffre() {
   bool a = nouvelAppuiA();
   bool b = nouvelAppuiB();
-  bool bLong = appuiLongB(etat == OUVERT);
 
   switch (etat) {
     case NON_ENREGISTRE:
@@ -69,77 +60,56 @@ void gererCoffre() {
       if (a) {
         etat = FERME;
         fermerVerrou();
-      } else if (bLong) {
-        commencerProgrammation();
       }
       break;
 
-    case PROG_SAISIE:
-      actualiserClignotement();
-      if (saisieTerminee(a, b)) {
-        int codeSaisi = lireCodeSaisi();
-        int codeFirestore;
-
-        if (recupererCodeCoffre(codeFirestore) && codeSaisi == codeFirestore) {
-          codeEnregistre = codeFirestore;
-          heureChangement = time(nullptr); // https://en.cppreference.com/w/c/chrono/time
-          etat = PROG_REUSSIE;
+    case FERME: {
+      StatutBadge resultat;
+      if (gererBadge(resultat)) {
+        if (resultat == BADGE_TROUVE) {
+          etat = BADGE_AUTORISE;
           clignoterCouleur(0, 255, 0, 3);
-        } else {
-          etat = PROG_REFUSEE;
+        } else if (resultat == BADGE_INCONNU || resultat == BADGE_REFUSE) {
+          etat = OUVERTURE_REFUSEE;
           clignoterCouleur(255, 0, 0, 3);
         }
       }
       break;
+    }
 
-    case PROG_REUSSIE:
-      if (actualiserClignotement()) {
-        etat = OUVERT;
-        afficherCouleur(0, 255, 0);
-        journaliserEvenement("CHANGEMENT_CODE", heureChangement);
-        Serial.println("Coffre OUVERT : pret pour le bouton A.");
-      }
-      break;
-
-    case PROG_REFUSEE:
-      if (actualiserClignotement()) 
-        commencerProgrammation();
-      break;
-
-    case FERME:
-      gererBadge();
-      if (badgeConfirme()) {
-        if (recupererCodeCoffre(codeEnregistre)) {
-          etat = BADGE_AUTORISE;
-        }
-        badgeConfirmeReinitialise();
-      }
-      break;
-    
     case BADGE_AUTORISE:
       if (actualiserClignotement()) {
-        etat = SAISIE_OUVERTURE;
-        commencerSaisie();
-        derniereActivite = millis();
+        afficherCouleur(0, 255, 0);
+        if (recupererCodeCoffre(codeEnregistre)) {
+          etat = SAISIE_CODE;
+          commencerSaisie();
+          derniereActivite = millis();
+        } else {
+          Serial.println("Code non lu : verification impossible.");
+          etat = FERME;
+          afficherCouleur(255, 0, 0);
+        }
       }
       break;
 
-    case SAISIE_OUVERTURE:
-      if (a || b) {
-        derniereActivite = millis();
-      }
+    case SAISIE_CODE:
       if (millis() - derniereActivite >= 5000) {
         viderAfficheur();
         etat = FERME;
+        afficherCouleur(255, 0, 0);
 
         Serial.println("Inactivité détecté: retour à la fermeture");
         break;
+      }
+      if (a || b) {
+        derniereActivite = millis();
       }
       if (saisieTerminee(a, b)) {
         if (lireCodeSaisi() == codeEnregistre) {
           etat = OUVERT;
           ouvrirVerrou();
         } else {
+          // https://en.cppreference.com/w/c/chrono/time
           journaliserEvenement("CODE_ERRONE", time(nullptr), obtenirUidBadge());
           viderAfficheur();
           etat = OUVERTURE_REFUSEE;

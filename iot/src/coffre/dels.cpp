@@ -12,20 +12,24 @@ void initialiserDels() {
   pinMode(DEL3_PIN, OUTPUT);
 
   digitalWrite(DEL1_PIN, HIGH);
-  digitalWrite(DEL2_PIN, LOW);
+  afficherDel2(false);
   digitalWrite(DEL3_PIN, LOW);
 }
 
 void afficherCoffreOuvert() {
   digitalWrite(DEL1_PIN, HIGH);
-  digitalWrite(DEL2_PIN, LOW);
+  afficherDel2(false);
 }
 
 void afficherCoffreFerme() {
   digitalWrite(DEL1_PIN, LOW);
-  digitalWrite(DEL2_PIN, HIGH);
+  afficherDel2(true);
 }
 
 void afficherCoffreJumele() {
   digitalWrite(DEL3_PIN, HIGH);
+}
+
+void afficherDel2(bool allumee) {
+  digitalWrite(DEL2_PIN, allumee ? HIGH : LOW);
 }

@@ -1,7 +1,7 @@
 #pragma once
 
+#include "reseau/journal.h"
+
 void initialiserBadge();
-void gererBadge();
-bool badgeConfirme();
-void badgeConfirmeReinitialise();
+bool gererBadge(StatutBadge& resultat);
 const char* obtenirUidBadge();
