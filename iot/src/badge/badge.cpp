@@ -10,9 +10,10 @@
 Adafruit_PN532 nfc(-1, -1);
 
 static char uidBadgeCourant[15];
-bool badgeEstConfirme = false;
+static bool badgeDejaLu = false;
 
 void initialiserBadge() {
+  // https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html#setpins
   Wire.setPins(SDA_PIN, SCL_PIN);
   nfc.begin();
 
@@ -48,42 +49,38 @@ const char* obtenirUidBadge() {
   return uidBadgeCourant;
 }
 
-bool badgeConfirme() {
-  return badgeEstConfirme;
-}
-
-void badgeConfirmeReinitialise() {
-  badgeEstConfirme = false;
-}
-
-void gererBadge() {
+bool gererBadge(StatutBadge& resultat) {
   uint8_t uid[7];
   uint8_t uidLength;
   bool tagPresent = nfc.readPassiveTargetID(
     PN532_MIFARE_ISO14443A, uid, &uidLength, 100
   );
 
-  if (tagPresent) {
-    char uidHex[15];
-    convertirUID(uid, uidLength, uidHex);
-
-    StatutBadge resultat = verifierExistenceBadge(uidHex);
-    
-    if (resultat == BADGE_INCONNU) {
-      journaliserEvenement("BADGE_INCONNU", time(nullptr), uidHex);
-      Serial.println("Badge inconnu.");
-    }
-    else if (resultat == BADGE_REFUSE) {
-      journaliserEvenement("BADGE_REFUSE", time(nullptr), uidHex);
-      Serial.println("Accès REFUSÉ.");
-    }
-    else if (resultat == BADGE_TROUVE) {
-      //https://www.geeksforgeeks.org/cpp/cpp-strcpy/
-      strcpy(uidBadgeCourant, uidHex);
-      badgeEstConfirme = true;
-      Serial.printf("Accès ACCORDÉ");
-    }
+  if (!tagPresent) {
+    badgeDejaLu = false;
+    return false;
   }
+  if (badgeDejaLu) return false;
+  badgeDejaLu = true;
+
+  // https://en.cppreference.com/w/c/chrono/time
+  time_t heureBadge = time(nullptr);
+  char uidHex[15];
+  convertirUID(uid, uidLength, uidHex);
+  resultat = verifierExistenceBadge(uidHex);
+
+  if (resultat == BADGE_INCONNU) {
+    journaliserEvenement("BADGE_INCONNU", heureBadge, uidHex);
+    Serial.println("Badge inconnu.");
+  } else if (resultat == BADGE_REFUSE) {
+    journaliserEvenement("BADGE_REFUSE", heureBadge, uidHex);
+    Serial.println("Accès REFUSÉ.");
+  } else if (resultat == BADGE_TROUVE) {
+    //https://www.geeksforgeeks.org/cpp/cpp-strcpy/
+    strcpy(uidBadgeCourant, uidHex);
+    Serial.println("Accès ACCORDÉ.");
+  }
+  return true;
 }
 
 //tag

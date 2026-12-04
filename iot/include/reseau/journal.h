@@ -25,7 +25,8 @@ StatutConfiguration recupererConfigurationCoffre(ConfigurationCoffre& configurat
 enum StatutBadge {
   BADGE_INCONNU,
   BADGE_REFUSE,
-  BADGE_TROUVE
+  BADGE_TROUVE,
+  BADGE_ERREUR
 };
 
 StatutBadge verifierExistenceBadge(const char* uid);

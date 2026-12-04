@@ -1,5 +1,8 @@
 #pragma once
 
+#include "reseau/journal.h"
+
 void initialiserCoffre();
-void actualiserConfigurationCoffre();
+StatutConfiguration actualiserConfigurationCoffre(ConfigurationCoffre& configuration);
 void gererCoffre();
+bool coffreEstFerme();

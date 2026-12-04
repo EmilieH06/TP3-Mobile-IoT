@@ -53,15 +53,20 @@ void gererFirebase() {
 }
 
 bool firebaseEstPret() {
-  return firebaseInitialise && Firebase.ready();
+  return firebaseInitialise;
 }
 
+// https://en.cppreference.com/w/c/chrono/gmtime
+// https://en.cppreference.com/w/c/chrono/strftime
 static bool formaterHorodatageUtc(time_t heure, char* horodatage, size_t taille) {
   struct tm heureUtc;
   return heure > 0 && gmtime_r(&heure, &heureUtc) &&
          strftime(horodatage, taille, "%Y-%m-%dT%H:%M:%SZ", &heureUtc);
 }
 
+// https://github.com/mobizt/Firebase-ESP-Client/blob/main/examples/Firestore/GetDocument/GetDocument.ino
+// https://github.com/mobizt/FirebaseJson
+// https://firebase.google.com/docs/firestore/reference/rest/v1/Value
 StatutConfiguration recupererConfigurationCoffre(ConfigurationCoffre& configuration) {
   if (!firebaseEstPret()) {
     Serial.println("Configuration non lue : Firebase indisponible.");
@@ -97,6 +102,7 @@ StatutConfiguration recupererConfigurationCoffre(ConfigurationCoffre& configurat
   }
 
   ConfigurationCoffre nouvelleConfiguration;
+  // https://github.com/espressif/arduino-esp32/blob/master/cores/esp32/WString.cpp
   nouvelleConfiguration.code = code.toInt();
   if (!document.get(resultat, "fields/tempMin/doubleValue") &&
       !document.get(resultat, "fields/tempMin/integerValue")) {
@@ -110,6 +116,7 @@ StatutConfiguration recupererConfigurationCoffre(ConfigurationCoffre& configurat
     return CONFIGURATION_ERREUR;
   }
   nouvelleConfiguration.tempMax = resultat.to<double>();
+  // https://en.cppreference.com/w/c/numeric/math/isfinite
   if (!isfinite(nouvelleConfiguration.tempMin) || !isfinite(nouvelleConfiguration.tempMax) ||
       nouvelleConfiguration.tempMin >= nouvelleConfiguration.tempMax) {
     Serial.println("Configuration invalide : limites de temperature incoherentes.");
@@ -140,6 +147,7 @@ bool envoyerMesure(float temperature, time_t heure) {
   document.set("fields/temperature/doubleValue", temperature);
   document.set("fields/horodatage/timestampValue", horodatage);
 
+  // https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents/createDocument
   if (Firebase.Firestore.createDocument(&fbdo, FIREBASE_PROJECT_ID, "",
                                         "mesures", document.raw())) {
     Serial.println("Mesure de temperature envoyee.");
@@ -213,7 +221,7 @@ StatutBadge verifierExistenceBadge(const char* uid) {
   }
 
   Serial.println("Erreur Firestore : " + fbdo.errorReason());
-  return BADGE_REFUSE;
+  return BADGE_ERREUR;
 }
 
 void journaliserEvenement(const char* type, time_t heure, const char* uidBadge) {
@@ -237,9 +245,9 @@ void journaliserEvenement(const char* type, time_t heure, const char* uidBadge) 
     document.set("fields/badge/stringValue", uidBadge);
   }
 
-  String documentPath = String("evenements/") + COFFRE_ID + "-" + horodatage + "-" + type;
+  // https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents/createDocument
   if (Firebase.Firestore.createDocument(&fbdo, FIREBASE_PROJECT_ID, "",
-                                        documentPath, document.raw())) {
+                                        "evenements", document.raw())) {
     Serial.printf("Evenement %s envoye.\n", type);
   } else {
     Serial.print("Ecriture Firestore impossible : ");
