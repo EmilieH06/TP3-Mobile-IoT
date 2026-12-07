@@ -7,9 +7,10 @@ import AvatarOptions from "./AvatarOptions";
 
 type Props = {
   title: string;
+  retour?: boolean;
 };
 
-export default function Header({ title }: Props) {
+export default function Header({ title, retour = false }: Props) {
   const { isAuthenticated } = useAuth();
 
   function onLogin() {
@@ -26,13 +27,21 @@ export default function Header({ title }: Props) {
     }
   }
 
+  function onNavigation() {
+    if (retour) {
+      router.back();
+    } else {
+      onVault();
+    }
+  }
+
   return (
     <View style={styles.header.container}>
-      <TouchableOpacity style={styles.header.homeButton} onPress={onVault}>
+      <TouchableOpacity style={styles.header.homeButton} onPress={onNavigation}>
         <MaterialCommunityIcons
           //https://dev.to/ajmal_hasan/using-react-native-vector-icons-in-react-native-1bem
           //https://pictogrammers.com/library/mdi/
-          name="home"
+          name={retour ? "arrow-left" : "home"}
           color={colors.primary}
           size={sizes.icon}
         />

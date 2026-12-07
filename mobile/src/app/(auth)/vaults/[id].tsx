@@ -1,3 +1,4 @@
+import Header from "@/components/Header";
 import VaultDetailInfoCard from "@/components/VaultDetailInfoCard";
 import VaultTemperatureInfo from "@/components/VaultTemperatureInfo";
 import { View, FlatList, ActivityIndicator, TouchableOpacity, Text } from "react-native";
@@ -43,39 +44,37 @@ export default function VaultDetail() {
     })
   }
 
-  if (isLoading) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator color={colors.primary} />
-      </View>
-    );
-  }
-  else if (!vault) {
-    return (
-      <View style={styles.loading}>
-        <Text>Coffre introuvable.</Text>
-      </View>
-    );
-  } else {
-    return (
-      <View style={styles.app.screen}>
-        <VaultDetailInfoCard vault={vault}/>
+  return (
+    <View style={styles.app.screen}>
+      <Header title="Détails du coffre" retour />
+      {isLoading ? (
+        <View style={styles.loading}>
+          <ActivityIndicator color={colors.primary} />
+        </View>
+      ) : !vault ? (
+        <View style={styles.loading}>
+          <Text>Coffre introuvable.</Text>
+        </View>
+      ) : (
+        <View style={styles.vaultForm.scroll}>
+          <VaultDetailInfoCard vault={vault}/>
 
-        <TouchableOpacity style={styles.vaultList.button} onPress={onModify}>
-          <Text style={styles.vaultList.buttonText}>Modifier le coffre</Text>
-        </TouchableOpacity>
+          <TouchableOpacity style={styles.vaultList.button} onPress={onModify}>
+            <Text style={styles.vaultList.buttonText}>Modifier le coffre</Text>
+          </TouchableOpacity>
 
-        <FlatList
-          data={temperatures}
-          style={styles.vaultList.list}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <View style={styles.vaultList.cardWrapper}>
-              <VaultTemperatureInfo temperature={item}/>
-            </View>
-          )}
-        />
-      </View>
-    );
-  }
+          <FlatList
+            data={temperatures}
+            style={styles.vaultList.list}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <View style={styles.vaultList.cardWrapper}>
+                <VaultTemperatureInfo temperature={item}/>
+              </View>
+            )}
+          />
+        </View>
+      )}
+    </View>
+  );
 }

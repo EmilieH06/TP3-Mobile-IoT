@@ -140,6 +140,7 @@ export const styles = {
   }),
   header: StyleSheet.create({
     container: {
+      zIndex: 1,
       minHeight: 58,
       flexDirection: "row",
       alignItems: "center",

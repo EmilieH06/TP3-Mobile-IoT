@@ -9,8 +9,7 @@ export default function AppLayout() {
         name="vaults/[id]"
         options={{
           title: "Détails du coffre",
-          //https://stackoverflow.com/questions/75961091/react-native-headerbacktitlevisible-false-not-working-in-expo-sdk-48
-          headerBackButtonDisplayMode: "minimal",
+          headerShown: false,
         }}
       />
 
@@ -18,8 +17,7 @@ export default function AppLayout() {
         name="vaults/modify/[id]"
         options={{
           title: "Modifier le coffre",
-          //https://stackoverflow.com/questions/75961091/react-native-headerbacktitlevisible-false-not-working-in-expo-sdk-48
-          headerBackButtonDisplayMode: "minimal",
+          headerShown: false,
         }}
       />
 
@@ -27,8 +25,7 @@ export default function AppLayout() {
         name="vaults/create"
         options={{
           title: "Ajouter un coffre",
-          //https://stackoverflow.com/questions/75961091/react-native-headerbacktitlevisible-false-not-working-in-expo-sdk-48
-          headerBackButtonDisplayMode: "minimal",
+          headerShown: false,
         }}
       />
     </Stack>

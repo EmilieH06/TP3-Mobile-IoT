@@ -1,4 +1,5 @@
 
+import Header from "@/components/Header";
 import { useVault } from "@/hooks/useVault";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -53,80 +54,83 @@ export default function AddVault() {
   }
 
   return (
-    <ScrollView
-      style={styles.vaultForm.scroll}
-      contentContainerStyle={[
-        styles.vaultForm.screen,
-        styles.vaultForm.centeredScreen,
-      ]}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
-    >
-      <View style={styles.vaultForm.card}>
-        <View style={styles.vaultForm.content}>
-          <Text style={styles.vaultForm.label}>Identifiant du coffre</Text>
-          <TextInput
-            value={id}
-            style={styles.vaultForm.input}
-            placeholder="Identifiant du montage"
-            placeholderTextColor={colors.muted}
-            onChangeText={setId}
-          />
+    <View style={styles.vaultForm.scroll}>
+      <Header title="Ajouter un coffre" retour />
+      <ScrollView
+        style={styles.vaultForm.scroll}
+        contentContainerStyle={[
+          styles.vaultForm.screen,
+          styles.vaultForm.centeredScreen,
+        ]}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
+        <View style={styles.vaultForm.card}>
+          <View style={styles.vaultForm.content}>
+            <Text style={styles.vaultForm.label}>Identifiant du coffre</Text>
+            <TextInput
+              value={id}
+              style={styles.vaultForm.input}
+              placeholder="Identifiant du montage"
+              placeholderTextColor={colors.muted}
+              onChangeText={setId}
+            />
 
-          <Text style={styles.vaultForm.label}>Nom du coffre</Text>
-          <TextInput
-            value={name}
-            style={styles.vaultForm.input}
-            placeholder="Nom du coffre"
-            placeholderTextColor={colors.muted}
-            onChangeText={setName}
-          />
+            <Text style={styles.vaultForm.label}>Nom du coffre</Text>
+            <TextInput
+              value={name}
+              style={styles.vaultForm.input}
+              placeholder="Nom du coffre"
+              placeholderTextColor={colors.muted}
+              onChangeText={setName}
+            />
 
-          <Text style={styles.vaultForm.label}>Code d'ouverture</Text>
-          <TextInput
-            value={code}
-            style={styles.vaultForm.input}
-            placeholder="4 chiffres"
-            placeholderTextColor={colors.muted}
-            onChangeText={setCode}
-            maxLength={4}
-          />
+            <Text style={styles.vaultForm.label}>Code d'ouverture</Text>
+            <TextInput
+              value={code}
+              style={styles.vaultForm.input}
+              placeholder="4 chiffres"
+              placeholderTextColor={colors.muted}
+              onChangeText={setCode}
+              maxLength={4}
+            />
 
-          <Text style={styles.vaultForm.label}>Température minimale (°C)</Text>
-          <TextInput
-            value={tempMin}
-            style={styles.vaultForm.input}
-            placeholder="Température minimale"
-            placeholderTextColor={colors.muted}
-            onChangeText={setTempMin}
-          />
+            <Text style={styles.vaultForm.label}>Température minimale (°C)</Text>
+            <TextInput
+              value={tempMin}
+              style={styles.vaultForm.input}
+              placeholder="Température minimale"
+              placeholderTextColor={colors.muted}
+              onChangeText={setTempMin}
+            />
 
-          <Text style={styles.vaultForm.label}>Température maximale (°C)</Text>
-          <TextInput
-            value={tempMax}
-            style={styles.vaultForm.input}
-            placeholder="Température maximale"
-            placeholderTextColor={colors.muted}
-            onChangeText={setTempMax}
-          />
+            <Text style={styles.vaultForm.label}>Température maximale (°C)</Text>
+            <TextInput
+              value={tempMax}
+              style={styles.vaultForm.input}
+              placeholder="Température maximale"
+              placeholderTextColor={colors.muted}
+              onChangeText={setTempMax}
+            />
 
-          <TouchableOpacity
-            style={styles.vaultForm.addButton}
-            onPress={onAddVault}
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <ActivityIndicator color={colors.white} />
-            ) : (
-              <MaterialCommunityIcons
-                name="plus"
-                color={colors.white}
-                size={sizes.icon}
-              />
-            )}
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.vaultForm.addButton}
+              onPress={onAddVault}
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <ActivityIndicator color={colors.white} />
+              ) : (
+                <MaterialCommunityIcons
+                  name="plus"
+                  color={colors.white}
+                  size={sizes.icon}
+                />
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
