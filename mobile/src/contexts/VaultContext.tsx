@@ -11,24 +11,79 @@ import {
   updateDoc,
   orderBy,
   limit,
+  Timestamp,
 } from "firebase/firestore";
 import React, { createContext, useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { db } from "../../firebaseConfig";
-import { Vault, VaultContextType, VaultState } from "../types/vault";
+import { Measure, Temperature, Vault, VaultContextType, VaultEvent, VaultState } from "../types/vault";
 
 export const VaultContext = createContext<VaultContextType | undefined>(
   undefined,
 );
 
+function mapTemperature(id: string, data: Measure, vault: Vault): Temperature {
+  if (
+    !Number.isFinite(data.temperature) ||
+    !(data.horodatage instanceof Timestamp) ||
+    !Number.isFinite(vault.tempMin) ||
+    !Number.isFinite(vault.tempMax)
+  ) {
+    throw new Error(`Mesure ou limites de température invalides pour le coffre ${vault.id}.`);
+  }
+
+  return {
+    id,
+    vaultId: data.coffre,
+    temperature: data.temperature,
+    // https://firebase.google.com/docs/reference/js/firestore.timestamp#timestamptodate
+    time: data.horodatage.toDate().toLocaleString("fr-CA"),
+    outOfRange: data.temperature < vault.tempMin || data.temperature > vault.tempMax,
+  };
+}
+
 async function fetchVaults() {
   const querySnapshot = await getDocs(collection(db, "coffres"));
-  return querySnapshot.docs.map((doc) => ({
+  const fetchedVaults = querySnapshot.docs.map((doc) => ({
     id: doc.id,
     ...doc.data(),
     // Conserver la lecture des coffres enregistrés avec l'ancien champ.
     nom: doc.data().nom ?? doc.data().name,
   })) as Vault[];
+
+  for (const vault of fetchedVaults) {
+    const events = await getDocs(
+      query(
+        collection(db, "evenements"),
+        where("coffre", "==", vault.id),
+        orderBy("horodatage", "desc"),
+      ),
+    );
+
+    const lastEvent = events.docs.find((document) => {
+      const data = document.data() as VaultEvent;
+      return data.type === "OUVERTURE" || data.type === "FERMETURE";
+    });
+
+    vault.state = lastEvent?.data().type === "FERMETURE"
+      ? VaultState.Ferme
+      : VaultState.Ouvert;
+
+    const measures = await getDocs(
+      query(
+        collection(db, "mesures"),
+        where("coffre", "==", vault.id),
+        orderBy("horodatage", "desc"),
+        limit(1),
+      ),
+    );
+
+    vault.temperatures = measures.docs.map((document) =>
+      mapTemperature(document.id, document.data() as Measure, vault),
+    );
+  }
+
+  return fetchedVaults;
 }
 
 export function VaultContextProvider({
@@ -49,7 +104,8 @@ export function VaultContextProvider({
     }
     try {
       setVault(await fetchVaults());
-    } catch {
+    } catch (error) {
+      console.error("Erreur lors du chargement des coffres.", error);
       Alert.alert("Impossible de charger les coffres.");
     }
   }
@@ -61,8 +117,11 @@ export function VaultContextProvider({
       .then((result) => {
         if (actif) setVault(result);
       })
-      .catch(() => {
-        if (actif) Alert.alert("Impossible de charger les coffres.");
+      .catch((error) => {
+        if (actif) {
+          console.error("Erreur lors du chargement des coffres.", error);
+          Alert.alert("Impossible de charger les coffres.");
+        }
       })
       .finally(() => {
         if (actif) setIsLoading(false);
@@ -115,12 +174,13 @@ export function VaultContextProvider({
           throw new Error("Cet identifiant de coffre existe déjà.");
         }
 
-        const vaultData: Vault = {
+        const vaultData = {
           nom: name.trim(),
           code,
           tempMin,
           tempMax,
-          state: VaultState.Ouvert,
+          // https://firebase.google.com/docs/reference/js/firestore.timestamp#timestampnow
+          dateCreation: Timestamp.now(),
           userId: appUser.id,
         };
 
@@ -129,6 +189,7 @@ export function VaultContextProvider({
         const newVault: Vault = {
           id,
           ...vaultData,
+          state: VaultState.Ouvert,
         };
 
         setVault((currentVault) => [...currentVault, newVault]);
@@ -193,27 +254,20 @@ export function VaultContextProvider({
 
       const q = query(
         collection(db, "mesures"),
-        where("vaultId", "==", vaultId),
-        orderBy("time", "desc"),
+        where("coffre", "==", vaultId),
+        orderBy("horodatage", "desc"),
         limit(20)
       );
 
       const querySnapshot = await getDocs(q);
 
-      const temperatures = querySnapshot.docs.map((document) => {
-        const data = document.data();
-
-        return {
-          id: document.id,
-          vaultId: data.vaultId,
-          temperature: data.temperature,
-          time: data.time,
-          outOfRange: data.temperature < vault.tempMin! || data.temperature > vault.tempMax!,
-        };
-      });
+      const temperatures = querySnapshot.docs.map((document) =>
+        mapTemperature(document.id, document.data() as Measure, vault),
+      );
       return temperatures;
 
-    } catch {
+    } catch (error) {
+      console.error("Erreur lors du chargement des températures.", error);
       Alert.alert("Impossible de récupérer les températures.");
       return [];
     }

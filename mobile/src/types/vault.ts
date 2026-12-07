@@ -1,6 +1,21 @@
+import type { Timestamp } from "firebase/firestore";
+
 export enum VaultState {
   Ouvert = "Ouvert",
   Ferme = "Fermé"
+}
+
+export interface VaultEvent {
+  type: string;
+  coffre: string;
+  horodatage: Timestamp;
+  badge?: string;
+}
+
+export interface Measure {
+  coffre: string;
+  temperature: number;
+  horodatage: Timestamp;
 }
 
 export interface Temperature {
@@ -17,8 +32,9 @@ export interface Vault {
   state: VaultState;
   code: string;
   temperatures?: Temperature[];
-  tempMin?: number;
-  tempMax?: number;
+  tempMin: number;
+  tempMax: number;
+  dateCreation?: Timestamp;
   time?: string;
   userId: string;
 }

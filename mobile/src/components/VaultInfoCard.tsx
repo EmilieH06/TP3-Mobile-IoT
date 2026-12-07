@@ -8,6 +8,8 @@ type Props = {
 };
 
 export default function VaultInfo({ vault }: Props) {
+  const temperature = vault.temperatures?.[0];
+
   function onDetail() {
     router.push({
       pathname: "/vaults/[id]",
@@ -24,11 +26,11 @@ export default function VaultInfo({ vault }: Props) {
       <Text style={styles.vaultCard.text}>
         État: {vault.state}
       </Text>
-      <Text style={styles.vaultCard.text}>
-        Température: {vault.temperatures?.[vault.temperatures.length - 1]?.temperature}
+      <Text style={[styles.vaultCard.text, temperature?.outOfRange && styles.temperature.danger]}>
+        Température: {temperature ? `${temperature.temperature} °C` : "Aucune mesure"}
       </Text>
-      <Text style={styles.vaultCard.text}>
-        Dernière modification: {vault.time}
+      <Text style={[styles.vaultCard.text, temperature?.outOfRange && styles.temperature.danger]}>
+        Heure de la mesure: {temperature?.time ?? "Aucune mesure"}
       </Text>
     </TouchableOpacity>
   );
