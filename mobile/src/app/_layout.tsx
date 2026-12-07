@@ -1,4 +1,5 @@
 import { AuthContextProvider } from "@/contexts/AuthContext";
+import { BadgeContextProvider } from "@/contexts/BadgeContext";
 import { VaultContextProvider } from "@/contexts/VaultContext";
 import { useAuth } from "@/hooks/useAuth";
 import { colors, styles } from "@/styles";
@@ -70,12 +71,14 @@ export default function RootLayout() {
   return (
     <AuthContextProvider>
       <VaultContextProvider>
-        <SafeAreaView style={styles.app.safeArea} edges={["top"]}>
-          <SafeAreaProvider>
-            <StatusBar style="dark" />
-            <MainLayout />
-          </SafeAreaProvider>
-        </SafeAreaView>
+        <BadgeContextProvider>
+          <SafeAreaView style={styles.app.safeArea} edges={["top"]}>
+            <SafeAreaProvider>
+              <StatusBar style="dark" />
+              <MainLayout />
+            </SafeAreaProvider>
+          </SafeAreaView>
+        </BadgeContextProvider>
       </VaultContextProvider>
     </AuthContextProvider>
   );

@@ -55,6 +55,7 @@ async function fetchVaults() {
   if (fetchedVaults.length === 0) return fetchedVaults;
 
   // Les lectures démarrent en meme temps ; Promise.all attend tous les résultats et signale tout échec.
+  // Pour optimiser la vitesse de chargement
   // https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
   return Promise.all(fetchedVaults.map(async (vault) => {
     const [events, measures] = await Promise.all([
