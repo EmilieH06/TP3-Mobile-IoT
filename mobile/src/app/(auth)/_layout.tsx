@@ -14,6 +14,22 @@ export default function AppLayout() {
       />
 
       <Stack.Screen
+        name="badges/assign/[uid]"
+        options={{
+          title: "Assigner le badge",
+          headerShown: false,
+        }}
+      />
+
+      <Stack.Screen
+        name="badges/modify/[uid]"
+        options={{
+          title: "Modifier le badge",
+          headerShown: false,
+        }}
+      />
+
+      <Stack.Screen
         name="vaults/[id]"
         options={{
           title: "Détails du coffre",

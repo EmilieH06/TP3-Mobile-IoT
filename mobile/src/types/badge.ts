@@ -16,4 +16,7 @@ export type BadgeContextType = {
   isLoading: boolean;
   errorMessage: string | null;
   loadBadges: () => Promise<void>;
+  assignBadge: (uid: string, name: string, vaultIds: string[]) => Promise<boolean>;
+  updateBadge: (uid: string, name: string, vaultIds: string[], active: boolean) => Promise<boolean>;
+  deleteBadge: (uid: string) => Promise<boolean>;
 };

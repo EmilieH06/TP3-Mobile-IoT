@@ -1,7 +1,9 @@
+import { useBadge } from "@/hooks/useBadge";
 import { styles } from "@/styles";
 import { Badge } from "@/types/badge";
 import { Vault } from "@/types/vault";
-import { Text, View } from "react-native";
+import { router } from "expo-router";
+import { Alert, Text, TouchableOpacity, View } from "react-native";
 
 type Props = {
   badge: Badge;
@@ -9,6 +11,22 @@ type Props = {
 };
 
 export default function BadgeInfoCard({ badge, vaults }: Props) {
+  const { deleteBadge } = useBadge();
+
+  function onModify() {
+    router.push({
+      pathname: "/(auth)/badges/modify/[uid]",
+      params: { uid: badge.uid },
+    });
+  }
+
+  function onDelete() {
+    Alert.alert("Supprimer le badge", `Voulez-vous vraiment supprimer le badge de ${badge.nom} ?`, [
+      { text: "Annuler", style: "cancel" },
+      { text: "Supprimer", style: "destructive", onPress: () => deleteBadge(badge.uid) },
+    ]);
+  }
+
   return (
     <View style={styles.vaultCard.container}>
       <Text style={styles.vaultCard.title}>{badge.nom}</Text>
@@ -29,6 +47,12 @@ export default function BadgeInfoCard({ badge, vaults }: Props) {
           );
         })
       )}
+      <TouchableOpacity style={styles.vaultList.button} onPress={onModify}>
+        <Text style={styles.vaultList.buttonText}>Modifier le badge</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.vaultList.button} onPress={onDelete}>
+        <Text style={styles.vaultList.buttonText}>Supprimer le badge</Text>
+      </TouchableOpacity>
     </View>
   );
 }

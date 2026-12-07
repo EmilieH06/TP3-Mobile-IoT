@@ -391,6 +391,17 @@ export const styles = {
       borderRadius: 14,
     },
   }),
+  badgeForm: StyleSheet.create({
+    checkbox: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      marginBottom: 8,
+    },
+    checkboxLabel: {
+      flex: 1,
+    },
+  }),
   profile: StyleSheet.create({
     screen: {
       flex: 1,

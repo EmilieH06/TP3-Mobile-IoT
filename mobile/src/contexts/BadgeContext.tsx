@@ -1,7 +1,9 @@
 import { useAuth } from "@/hooks/useAuth";
+import { useVault } from "@/hooks/useVault";
 import { Badge, BadgeContextType, UnknownBadge } from "@/types/badge";
 import { useSegments } from "expo-router";
-import { collection, getDocs, orderBy, query, Timestamp, where } from "firebase/firestore";
+import { FirebaseError } from "firebase/app";
+import { collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, setDoc, Timestamp, updateDoc, where } from "firebase/firestore";
 import React, { createContext, useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { db } from "../../firebaseConfig";
@@ -67,6 +69,7 @@ async function fetchBadges(): Promise<{ badges: Badge[]; unknownBadges: UnknownB
 
 export function BadgeContextProvider({ children }: { children: React.ReactNode }) {
   const { appUser } = useAuth();
+  const { getVaultById } = useVault();
   const route = useSegments().join("/");
   const [badges, setBadges] = useState<Badge[]>([]);
   const [unknownBadges, setUnknownBadges] = useState<UnknownBadge[]>([]);
@@ -88,6 +91,117 @@ export function BadgeContextProvider({ children }: { children: React.ReactNode }
       console.error("Erreur lors du chargement des badges.", error);
       setErrorMessage("Impossible de charger les badges.");
       Alert.alert("Impossible de charger les badges.");
+    }
+  }
+
+  async function assignBadge(uid: string, name: string, vaultIds: string[]) {
+    try {
+      if (!appUser?.id) {
+        throw new Error("Vous devez être connecté pour assigner un badge.");
+      }
+      if (!/^[0-9A-F]+$/.test(uid)) {
+        throw new Error("L'UID doit être en hexadécimal majuscule, sans séparateur.");
+      }
+      if (!name.trim()) {
+        throw new Error("Le nom de la personne est obligatoire.");
+      }
+      if (vaultIds.length === 0) {
+        throw new Error("Veuillez cocher au moins un coffre enregistré.");
+      }
+      if (!vaultIds.every((id) => getVaultById(id))) {
+        throw new Error("Les coffres autorisés doivent être des coffres enregistrés.");
+      }
+      if (!unknownBadges.find((badge) => badge.uid === uid)) {
+        throw new Error("Ce badge ne figure plus parmi les badges inconnus.");
+      }
+
+      const badgeRef = doc(db, "badges", uid);
+      const existingBadge = await getDoc(badgeRef);
+      if (existingBadge.exists()) {
+        throw new Error("Ce badge est déjà enregistré.");
+      }
+
+      const badgeData = {
+        nom: name.trim(),
+        coffres: vaultIds,
+        actif: true,
+      };
+      await setDoc(badgeRef, badgeData);
+
+      setBadges((current) => [...current, { uid, ...badgeData }]);
+      setUnknownBadges((current) => current.filter((badge) => badge.uid !== uid));
+      setErrorMessage(null);
+      return true;
+    } catch (error) {
+      console.error("Erreur lors de l'assignation du badge.", error);
+      if (error instanceof Error && !(error instanceof FirebaseError)) {
+        Alert.alert("Erreur", error.message);
+      } else {
+        Alert.alert("Erreur", "Impossible d'assigner le badge.");
+      }
+      return false;
+    }
+  }
+
+  async function updateBadge(uid: string, name: string, vaultIds: string[], active: boolean) {
+    try {
+      if (!appUser?.id) {
+        throw new Error("Vous devez être connecté pour modifier un badge.");
+      }
+      if (!badges.find((badge) => badge.uid === uid)) {
+        throw new Error("Ce badge n'est pas enregistré.");
+      }
+      if (!name.trim()) {
+        throw new Error("Le nom de la personne est obligatoire.");
+      }
+      if (vaultIds.length === 0) {
+        throw new Error("Veuillez cocher au moins un coffre enregistré.");
+      }
+      if (!vaultIds.every((id) => getVaultById(id))) {
+        throw new Error("Les coffres autorisés doivent être des coffres enregistrés.");
+      }
+
+      const badgeData = {
+        nom: name.trim(),
+        coffres: vaultIds,
+        actif: active,
+      };
+      await updateDoc(doc(db, "badges", uid), badgeData);
+
+      setBadges((current) =>
+        current.map((badge) => (badge.uid === uid ? { uid, ...badgeData } : badge)),
+      );
+      setErrorMessage(null);
+      return true;
+    } catch (error) {
+      console.error("Erreur lors de la modification du badge.", error);
+      if (error instanceof Error && !(error instanceof FirebaseError)) {
+        Alert.alert("Erreur", error.message);
+      } else {
+        Alert.alert("Erreur", "Impossible de modifier le badge.");
+      }
+      return false;
+    }
+  }
+
+  async function deleteBadge(uid: string) {
+    try {
+      if (!appUser?.id) {
+        throw new Error("Vous devez être connecté pour supprimer un badge.");
+      }
+
+      await deleteDoc(doc(db, "badges", uid));
+
+      setBadges((current) => current.filter((badge) => badge.uid !== uid));
+      return true;
+    } catch (error) {
+      console.error("Erreur lors de la suppression du badge.", error);
+      if (error instanceof Error && !(error instanceof FirebaseError)) {
+        Alert.alert("Erreur", error.message);
+      } else {
+        Alert.alert("Erreur", "Impossible de supprimer le badge.");
+      }
+      return false;
     }
   }
 
@@ -127,6 +241,9 @@ export function BadgeContextProvider({ children }: { children: React.ReactNode }
         isLoading: appUser ? isLoading : false,
         errorMessage,
         loadBadges,
+        assignBadge,
+        updateBadge,
+        deleteBadge,
       }}
     >
       {children}
