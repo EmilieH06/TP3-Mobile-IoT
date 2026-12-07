@@ -26,6 +26,7 @@ export interface Vault {
 export type VaultContextType = {
   isLoading: boolean;
   vaults: Vault[];
+  loadVaults: () => Promise<void>;
   addVault: (id: string, name: string, code: string, tempMin: number, tempMax: number) => void;
   modifyVault: (vaultId: string, name: string, code: string, tempMin: number, tempMax: number) => void;
   getVaultById: (vaultId: string) => Vault | undefined;

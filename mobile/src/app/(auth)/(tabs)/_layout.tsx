@@ -71,16 +71,7 @@ export default function TabsLayout() {
         name="profile"
         options={{
           title: "Profil",
-          //https://www.geeksforgeeks.org/react-native/how-to-add-icons-at-the-bottom-of-tab-navigation-in-react-native/
-          tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons
-              //https://dev.to/ajmal_hasan/using-react-native-vector-icons-in-react-native-1bem
-              //https://pictogrammers.com/library/mdi/
-              name="account"
-              color={typeof color === "string" ? color : colors.primary}
-              size={sizes.icon}
-            />
-          ),
+          href: null,
           headerShown: false,
         }}
       />

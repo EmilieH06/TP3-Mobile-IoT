@@ -1,4 +1,5 @@
 import { useAuth } from "@/hooks/useAuth";
+import { useSegments } from "expo-router";
 import {
   collection,
   getDocs,
@@ -20,47 +21,54 @@ export const VaultContext = createContext<VaultContextType | undefined>(
   undefined,
 );
 
+async function fetchVaults() {
+  const querySnapshot = await getDocs(collection(db, "coffres"));
+  return querySnapshot.docs.map((doc) => ({
+    id: doc.id,
+    ...doc.data(),
+  })) as Vault[];
+}
+
 export function VaultContextProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const { appUser } = useAuth();
+  const route = useSegments().join("/");
 
   const [vaults, setVault] = useState<Vault[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  async function loadVaults() {
+    if (!appUser?.id) {
+      Alert.alert("Vous devez être connecté pour charger les coffres.");
+      return;
+    }
+    try {
+      setVault(await fetchVaults());
+    } catch {
+      Alert.alert("Impossible de charger les coffres.");
+    }
+  }
+
   useEffect(() => {
-    const loadVault = async () => {
-      try {
-        if (!appUser || !appUser.id) {
-          setIsLoading(false);
-          return;
-        }
-        setIsLoading(true);
-
-        const q = query(
-          collection(db, "coffres"),
-          where("userId", "==", appUser.id),
-        );
-
-        const querySnapshot = await getDocs(q);
-
-        const fetchedVault = querySnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        })) as Vault[];
-
-        setVault(fetchedVault);
-      } catch {
-        Alert.alert("An error occured during loading");
-      } finally {
-        setIsLoading(false);
-      }
+    if (!appUser) return;
+    let actif = true;
+    fetchVaults()
+      .then((result) => {
+        if (actif) setVault(result);
+      })
+      .catch(() => {
+        if (actif) Alert.alert("Impossible de charger les coffres.");
+      })
+      .finally(() => {
+        if (actif) setIsLoading(false);
+      });
+    return () => {
+      actif = false;
     };
-
-    loadVault();
-  }, [appUser]);
+  }, [appUser, route]);
 
   function validateVault(
     name: string,
@@ -137,7 +145,7 @@ export function VaultContextProvider({
 
         const vaultDoc = await getDoc(vaultRef);
 
-        if (!vaultDoc.exists() || vaultDoc.data().userId !== appUser.id) {
+        if (!vaultDoc.exists()) {
           throw new Error("Coffre introuvable.");
         }
 
@@ -212,8 +220,9 @@ export function VaultContextProvider({
   return (
     <VaultContext.Provider
       value={{
-        isLoading,
-        vaults,
+        isLoading: appUser ? isLoading : false,
+        vaults: appUser ? vaults : [],
+        loadVaults,
         addVault,
         modifyVault,
         getVaultById,
