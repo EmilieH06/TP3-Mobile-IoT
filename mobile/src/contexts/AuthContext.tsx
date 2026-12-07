@@ -120,7 +120,7 @@ export function AuthContextProvider({
     signInWithEmailAndPassword(auth, email, password)
       .then(async () => {
         try {
-          router.replace("/(auth)/(tabs)/vaults");
+          router.replace("/(auth)/(tabs)");
         } catch (error) {
           console.error("Une erreur est survenue lors du chargement de l'avatar.");
         }

@@ -17,7 +17,7 @@ function MainLayout() {
       return;
     } else if (isAuthenticated && rootSegment !== "(auth)") {
       //https://github.com/vercel/next.js/discussions/51527
-      router.replace("/(auth)/(tabs)/vaults");
+      router.replace("/(auth)/(tabs)");
     } else if (!isAuthenticated && rootSegment === "(auth)") {
       router.replace("/login");
     }

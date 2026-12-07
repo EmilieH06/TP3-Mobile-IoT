@@ -17,7 +17,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="vaults"
+        name="index"
         options={{
           title: "Coffres",
           tabBarIcon: ({ color }) => (

@@ -14,7 +14,7 @@ export default function AvatarOptions() {
     setOpen(false);
 
     router.push({
-      pathname: "/(auth)/(tabs)/vaults",
+      pathname: "/(auth)/(tabs)",
     });
   }
 

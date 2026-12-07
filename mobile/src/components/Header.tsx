@@ -22,7 +22,7 @@ export default function Header({ title, retour = false }: Props) {
   function onVault() {
     if (isAuthenticated) {
       router.push({
-        pathname: "/(auth)/(tabs)/vaults",
+        pathname: "/(auth)/(tabs)",
       });
     }
   }

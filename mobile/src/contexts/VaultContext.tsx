@@ -5,11 +5,13 @@ import {
   collection,
   getDocs,
   query,
+  where,
   doc,
   getDoc,
   setDoc,
   updateDoc,
   orderBy,
+  limit,
   Timestamp,
 } from "firebase/firestore";
 import React, { createContext, useEffect, useState } from "react";
@@ -52,34 +54,42 @@ async function fetchVaults() {
 
   if (fetchedVaults.length === 0) return fetchedVaults;
 
-  const events = await getDocs(
-    query(collection(db, "evenements"), orderBy("horodatage", "desc")),
-  );
-  const measures = await getDocs(
-    query(collection(db, "mesures"), orderBy("horodatage", "desc")),
-  );
+  // Les lectures démarrent en meme temps ; Promise.all attend tous les résultats et signale tout échec.
+  // https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
+  return Promise.all(fetchedVaults.map(async (vault) => {
+    const [events, measures] = await Promise.all([
+      getDocs(
+        query(
+          collection(db, "evenements"),
+          where("coffre", "==", vault.id),
+          orderBy("horodatage", "desc"),
+        ),
+      ),
+      getDocs(
+        query(
+          collection(db, "mesures"),
+          where("coffre", "==", vault.id),
+          orderBy("horodatage", "desc"),
+          limit(1),
+        ),
+      ),
+    ]);
 
-  for (const vault of fetchedVaults) {
     const lastEvent = events.docs.find((document) => {
       const data = document.data() as VaultEvent;
-      return data.coffre === vault.id &&
-        (data.type === "OUVERTURE" || data.type === "FERMETURE");
+      return data.type === "OUVERTURE" || data.type === "FERMETURE";
     });
 
     vault.state = lastEvent?.data().type === "FERMETURE"
       ? VaultState.Ferme
       : VaultState.Ouvert;
 
-    const lastMeasure = measures.docs.find(
-      (document) => document.data().coffre === vault.id,
+    vault.temperatures = measures.docs.map((document) =>
+      mapTemperature(document.id, document.data() as Measure, vault),
     );
 
-    vault.temperatures = lastMeasure
-      ? [mapTemperature(lastMeasure.id, lastMeasure.data() as Measure, vault)]
-      : [];
-  }
-
-  return fetchedVaults;
+    return vault;
+  }));
 }
 
 export function VaultContextProvider({
@@ -273,19 +283,16 @@ export function VaultContextProvider({
 
       const q = query(
         collection(db, "mesures"),
-        orderBy("horodatage", "desc")
+        where("coffre", "==", vaultId),
+        orderBy("horodatage", "desc"),
+        limit(20)
       );
 
       const querySnapshot = await getDocs(q);
 
-      const temperatures: Temperature[] = [];
-      for (const document of querySnapshot.docs) {
-        const measure = document.data() as Measure;
-        if (measure.coffre === vaultId) {
-          temperatures.push(mapTemperature(document.id, measure, vault));
-          if (temperatures.length === 20) break;
-        }
-      }
+      const temperatures = querySnapshot.docs.map((document) =>
+        mapTemperature(document.id, document.data() as Measure, vault),
+      );
       return temperatures;
 
     } catch (error) {
