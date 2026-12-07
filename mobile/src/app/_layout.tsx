@@ -1,5 +1,6 @@
 import { AuthContextProvider } from "@/contexts/AuthContext";
 import { BadgeContextProvider } from "@/contexts/BadgeContext";
+import { JournalContextProvider } from "@/contexts/JournalContext";
 import { VaultContextProvider } from "@/contexts/VaultContext";
 import { useAuth } from "@/hooks/useAuth";
 import { colors, styles } from "@/styles";
@@ -11,6 +12,7 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 function MainLayout() {
   const { isAuthenticated } = useAuth();
+  // https://docs.expo.dev/router/reference/hooks/#usesegments
   const rootSegment = useSegments()[0];
 
   useEffect(() => {
@@ -72,12 +74,14 @@ export default function RootLayout() {
     <AuthContextProvider>
       <VaultContextProvider>
         <BadgeContextProvider>
-          <SafeAreaView style={styles.app.safeArea} edges={["top"]}>
-            <SafeAreaProvider>
-              <StatusBar style="dark" />
-              <MainLayout />
-            </SafeAreaProvider>
-          </SafeAreaView>
+          <JournalContextProvider>
+            <SafeAreaView style={styles.app.safeArea} edges={["top"]}>
+              <SafeAreaProvider>
+                <StatusBar style="dark" />
+                <MainLayout />
+              </SafeAreaProvider>
+            </SafeAreaView>
+          </JournalContextProvider>
         </BadgeContextProvider>
       </VaultContextProvider>
     </AuthContextProvider>

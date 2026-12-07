@@ -61,7 +61,9 @@ export default function AddVault() {
           styles.vaultForm.screen,
           styles.vaultForm.centeredScreen,
         ]}
+        // https://reactnative.dev/docs/scrollview#keyboardshouldpersisttaps
         keyboardShouldPersistTaps="handled"
+        // https://reactnative.dev/docs/scrollview#automaticallyadjustkeyboardinsets
         automaticallyAdjustKeyboardInsets
       >
         <View style={styles.vaultForm.card}>

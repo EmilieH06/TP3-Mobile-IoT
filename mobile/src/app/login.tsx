@@ -24,7 +24,9 @@ export default function Login() {
     <ScrollView
       style={styles.auth.scroll}
       contentContainerStyle={styles.auth.screen}
+      // https://reactnative.dev/docs/scrollview#keyboardshouldpersisttaps
       keyboardShouldPersistTaps="handled"
+      // https://reactnative.dev/docs/scrollview#automaticallyadjustkeyboardinsets
       automaticallyAdjustKeyboardInsets
     >
       <Text style={styles.auth.brand}>COFFRE IOT</Text>

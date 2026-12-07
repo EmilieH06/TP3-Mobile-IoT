@@ -64,7 +64,9 @@ export default function ModifyVault() {
       <ScrollView
         style={styles.vaultForm.scroll}
         contentContainerStyle={styles.vaultForm.screen}
+        // https://reactnative.dev/docs/scrollview#keyboardshouldpersisttaps
         keyboardShouldPersistTaps="handled"
+        // https://reactnative.dev/docs/scrollview#automaticallyadjustkeyboardinsets
         automaticallyAdjustKeyboardInsets
       >
         <View style={styles.vaultForm.card}>

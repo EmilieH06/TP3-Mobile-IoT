@@ -57,7 +57,9 @@ export default function Profile() {
       <Header title={"Mon Profil"} />
 
       <ScrollView
+        // https://reactnative.dev/docs/scrollview#keyboardshouldpersisttaps
         keyboardShouldPersistTaps="handled"
+        // https://reactnative.dev/docs/scrollview#automaticallyadjustkeyboardinsets
         automaticallyAdjustKeyboardInsets
       >
         <View style={styles.profile.content}>

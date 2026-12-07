@@ -99,6 +99,7 @@ export function VaultContextProvider({
   children: React.ReactNode;
 }) {
   const { appUser } = useAuth();
+  // https://docs.expo.dev/router/reference/hooks/#usesegments
   const route = useSegments().join("/");
 
   const [vaults, setVault] = useState<Vault[]>([]);
@@ -149,6 +150,7 @@ export function VaultContextProvider({
     }
 
     //https://stackoverflow.com/questions/175739/how-can-i-check-if-a-string-is-a-valid-number
+    // https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/RegExp/test
     if (!/^\d{4}$/.test(code)) {
       throw new Error("Le code doit contenir exactement 4 chiffres.");
     }

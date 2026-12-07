@@ -402,6 +402,64 @@ export const styles = {
       flex: 1,
     },
   }),
+  badgeCard: StyleSheet.create({
+    vaults: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 8,
+      marginTop: 4,
+      marginBottom: 8,
+    },
+    vault: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      backgroundColor: colors.primaryTint,
+      borderRadius: 16,
+    },
+    vaultMissing: {
+      backgroundColor: colors.dangerTint,
+    },
+    vaultText: {
+      color: colors.text,
+      fontSize: 14,
+    },
+  }),
+  journal: StyleSheet.create({
+    card: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 12,
+    },
+    content: {
+      flex: 1,
+    },
+    filters: {
+      flexGrow: 0,
+      marginBottom: 12,
+    },
+    chip: {
+      marginRight: 8,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 18,
+    },
+    chipActive: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    chipText: {
+      color: colors.text,
+    },
+    chipActiveText: {
+      color: colors.white,
+    },
+  }),
   profile: StyleSheet.create({
     screen: {
       flex: 1,

@@ -70,6 +70,7 @@ async function fetchBadges(): Promise<{ badges: Badge[]; unknownBadges: UnknownB
 export function BadgeContextProvider({ children }: { children: React.ReactNode }) {
   const { appUser } = useAuth();
   const { getVaultById } = useVault();
+  // https://docs.expo.dev/router/reference/hooks/#usesegments
   const route = useSegments().join("/");
   const [badges, setBadges] = useState<Badge[]>([]);
   const [unknownBadges, setUnknownBadges] = useState<UnknownBadge[]>([]);
@@ -99,6 +100,7 @@ export function BadgeContextProvider({ children }: { children: React.ReactNode }
       if (!appUser?.id) {
         throw new Error("Vous devez être connecté pour assigner un badge.");
       }
+      // https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/RegExp/test
       if (!/^[0-9A-F]+$/.test(uid)) {
         throw new Error("L'UID doit être en hexadécimal majuscule, sans séparateur.");
       }
