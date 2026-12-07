@@ -1,16 +1,15 @@
 import { useAuth } from "@/hooks/useAuth";
 import { useSegments } from "expo-router";
+import { FirebaseError } from "firebase/app";
 import {
   collection,
   getDocs,
   query,
-  where,
   doc,
   getDoc,
   setDoc,
   updateDoc,
   orderBy,
-  limit,
   Timestamp,
 } from "firebase/firestore";
 import React, { createContext, useEffect, useState } from "react";
@@ -51,36 +50,33 @@ async function fetchVaults() {
     nom: doc.data().nom ?? doc.data().name,
   })) as Vault[];
 
-  for (const vault of fetchedVaults) {
-    const events = await getDocs(
-      query(
-        collection(db, "evenements"),
-        where("coffre", "==", vault.id),
-        orderBy("horodatage", "desc"),
-      ),
-    );
+  if (fetchedVaults.length === 0) return fetchedVaults;
 
+  const events = await getDocs(
+    query(collection(db, "evenements"), orderBy("horodatage", "desc")),
+  );
+  const measures = await getDocs(
+    query(collection(db, "mesures"), orderBy("horodatage", "desc")),
+  );
+
+  for (const vault of fetchedVaults) {
     const lastEvent = events.docs.find((document) => {
       const data = document.data() as VaultEvent;
-      return data.type === "OUVERTURE" || data.type === "FERMETURE";
+      return data.coffre === vault.id &&
+        (data.type === "OUVERTURE" || data.type === "FERMETURE");
     });
 
     vault.state = lastEvent?.data().type === "FERMETURE"
       ? VaultState.Ferme
       : VaultState.Ouvert;
 
-    const measures = await getDocs(
-      query(
-        collection(db, "mesures"),
-        where("coffre", "==", vault.id),
-        orderBy("horodatage", "desc"),
-        limit(1),
-      ),
+    const lastMeasure = measures.docs.find(
+      (document) => document.data().coffre === vault.id,
     );
 
-    vault.temperatures = measures.docs.map((document) =>
-      mapTemperature(document.id, document.data() as Measure, vault),
-    );
+    vault.temperatures = lastMeasure
+      ? [mapTemperature(lastMeasure.id, lastMeasure.data() as Measure, vault)]
+      : [];
   }
 
   return fetchedVaults;
@@ -158,81 +154,104 @@ export function VaultContextProvider({
 
   async function addVault(id: string, name: string, code: string, tempMin: number, tempMax: number) {
     try {
-      if (appUser && appUser.id) {
-
-        if (!id.trim()) {
-          throw new Error("Id invalide.");
-        }
-
-        validateVault(name, code, tempMin, tempMax);
-
-        const vaultRef = doc(db, "coffres", id);
-
-        const vaultExists = await getDoc(vaultRef);
-
-        if (vaultExists.exists()) {
-          throw new Error("Cet identifiant de coffre existe déjà.");
-        }
-
-        const vaultData = {
-          nom: name.trim(),
-          code,
-          tempMin,
-          tempMax,
-          // https://firebase.google.com/docs/reference/js/firestore.timestamp#timestampnow
-          dateCreation: Timestamp.now(),
-          userId: appUser.id,
-        };
-
-        await setDoc(vaultRef, vaultData);
-
-        const newVault: Vault = {
-          id,
-          ...vaultData,
-          state: VaultState.Ouvert,
-        };
-
-        setVault((currentVault) => [...currentVault, newVault]);
+      if (!appUser?.id) {
+        throw new Error("Vous devez être connecté pour ajouter un coffre.");
       }
-    } catch {
-      Alert.alert("An unexpected error occured");
+
+      if (!id.trim()) {
+        throw new Error("Id invalide.");
+      }
+
+      validateVault(name, code, tempMin, tempMax);
+
+      const vaultRef = doc(db, "coffres", id);
+
+      const vaultExists = await getDoc(vaultRef);
+
+      if (vaultExists.exists()) {
+        throw new Error("Cet identifiant de coffre existe déjà.");
+      }
+
+      const vaultData = {
+        nom: name.trim(),
+        code,
+        tempMin,
+        tempMax,
+        // https://firebase.google.com/docs/reference/js/firestore.timestamp#timestampnow
+        dateCreation: Timestamp.now(),
+        userId: appUser.id,
+      };
+
+      await setDoc(vaultRef, vaultData);
+
+      const newVault: Vault = {
+        id,
+        ...vaultData,
+        state: VaultState.Ouvert,
+      };
+
+      setVault((currentVault) => [...currentVault, newVault]);
+      return true;
+    } catch (error) {
+      console.error("Erreur lors de l'ajout du coffre.", error);
+      if (error instanceof Error && !(error instanceof FirebaseError)) {
+        Alert.alert("Erreur", error.message);
+      } else {
+        Alert.alert("Erreur", "Impossible d'ajouter le coffre.");
+      }
+      return false;
     }
   }
 
   async function modifyVault(vaultId: string, name: string, code: string, tempMin: number, tempMax: number) {
     try {
-      if (appUser && appUser.id) {
-        validateVault(name, code, tempMin, tempMax);
+      if (!appUser?.id) {
+        throw new Error("Vous devez être connecté pour modifier un coffre.");
+      }
+      validateVault(name, code, tempMin, tempMax);
 
-        const vaultRef = doc(db, "coffres", vaultId);
+      const vaultRef = doc(db, "coffres", vaultId);
 
-        const vaultDoc = await getDoc(vaultRef);
+      const vaultDoc = await getDoc(vaultRef);
 
-        if (!vaultDoc.exists()) {
-          throw new Error("Coffre introuvable.");
+      if (!vaultDoc.exists()) {
+        throw new Error("Coffre introuvable.");
+      }
+
+      const updatedData = {
+        nom: name.trim(),
+        code,
+        tempMin,
+        tempMax,
+      };
+
+      await updateDoc(vaultRef, updatedData);
+
+      const updatedVaults = vaults.map((vault) => {
+        if (vault.id === vaultId) {
+          return {
+            ...vault,
+            ...updatedData,
+            temperatures: vault.temperatures?.map((temperature) => ({
+              ...temperature,
+              outOfRange: temperature.temperature < tempMin || temperature.temperature > tempMax,
+            })),
+          };
         }
 
-        const updatedData = {
-          nom: name.trim(),
-          code,
-          tempMin,
-          tempMax,
-        };
+        return vault;
+      });
 
-        await updateDoc(vaultRef, updatedData);
-
-        const updatedVaults = vaults.map((vault) => {
-          if (vault.id === vaultId) {
-            return { ...vault, ...updatedData };
-          }
-
-          return vault;
-        });
-
-        setVault(updatedVaults);
+      setVault(updatedVaults);
+      return true;
+    } catch (error) {
+      console.error("Erreur lors de la modification du coffre.", error);
+      if (error instanceof Error && !(error instanceof FirebaseError)) {
+        Alert.alert("Erreur", error.message);
+      } else {
+        Alert.alert("Erreur", "Impossible de modifier le coffre.");
       }
-    } catch {
-      Alert.alert("An unexpected error occured");
+      return false;
     }
   }
 
@@ -254,16 +273,19 @@ export function VaultContextProvider({
 
       const q = query(
         collection(db, "mesures"),
-        where("coffre", "==", vaultId),
-        orderBy("horodatage", "desc"),
-        limit(20)
+        orderBy("horodatage", "desc")
       );
 
       const querySnapshot = await getDocs(q);
 
-      const temperatures = querySnapshot.docs.map((document) =>
-        mapTemperature(document.id, document.data() as Measure, vault),
-      );
+      const temperatures: Temperature[] = [];
+      for (const document of querySnapshot.docs) {
+        const measure = document.data() as Measure;
+        if (measure.coffre === vaultId) {
+          temperatures.push(mapTemperature(document.id, measure, vault));
+          if (temperatures.length === 20) break;
+        }
+      }
       return temperatures;
 
     } catch (error) {

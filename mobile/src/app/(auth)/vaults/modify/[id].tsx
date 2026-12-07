@@ -17,37 +17,42 @@ import { useLocalSearchParams } from "expo-router";
 import { colors, sizes, styles } from "@/styles";
 
 export default function ModifyVault() {
-  const { modifyVault } = useVault();
+  const { modifyVault, getVaultById } = useVault();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const vault = getVaultById(id);
 
-  const [name, setName] = useState<string>("");
-  const [code, setCode] = useState<string>("");
-  const [tempMin, setTempMin] = useState<string>("");
-  const [tempMax, setTempMax] = useState<string>("");
+  const [nameInput, setName] = useState<string>();
+  const [codeInput, setCode] = useState<string>();
+  const [tempMinInput, setTempMin] = useState<string>();
+  const [tempMaxInput, setTempMax] = useState<string>();
 
   const [isLoading, setIsLoading] = useState(false);
+
+  const name = nameInput ?? vault?.nom ?? "";
+  const code = codeInput ?? vault?.code ?? "";
+  const tempMin = tempMinInput ?? (vault ? String(vault.tempMin) : "");
+  const tempMax = tempMaxInput ?? (vault ? String(vault.tempMax) : "");
 
   async function onModifyVault() {
     if (
       name === "" ||
       code === "" ||
-      tempMin === "" ||
-      tempMax === ""
+      tempMin.trim() === "" ||
+      tempMax.trim() === ""
     ) {
       Alert.alert("Erreur", "Veuillez remplir tous les champs.");
       return;
     }
     
-    //https://stackoverflow.com/questions/175739/how-can-i-check-if-a-string-is-a-valid-number
-    if (!/^\d+(\.\d+)?$/.test(tempMin) || !/^\d+(\.\d+)?$/.test(tempMax)) {
+    if (!Number.isFinite(Number(tempMin)) || !Number.isFinite(Number(tempMax))) {
       Alert.alert("Erreur", "Les températures doivent être des nombres.");
       return;
     }
 
     setIsLoading(true);
     try {
-      await modifyVault(id, name, code, Number(tempMin), Number(tempMax));
-      router.back();
+      const modified = await modifyVault(id, name, code, Number(tempMin), Number(tempMax));
+      if (modified) router.back();
     } finally {
       setIsLoading(false);
     }

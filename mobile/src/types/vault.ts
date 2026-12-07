@@ -43,8 +43,8 @@ export type VaultContextType = {
   isLoading: boolean;
   vaults: Vault[];
   loadVaults: () => Promise<void>;
-  addVault: (id: string, name: string, code: string, tempMin: number, tempMax: number) => void;
-  modifyVault: (vaultId: string, name: string, code: string, tempMin: number, tempMax: number) => void;
+  addVault: (id: string, name: string, code: string, tempMin: number, tempMax: number) => Promise<boolean>;
+  modifyVault: (vaultId: string, name: string, code: string, tempMin: number, tempMax: number) => Promise<boolean>;
   getVaultById: (vaultId: string) => Vault | undefined;
   getTemperatures: (vaultId: string) => Promise<Temperature[]>;
 };

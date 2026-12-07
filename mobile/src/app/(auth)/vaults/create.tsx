@@ -31,23 +31,22 @@ export default function AddVault() {
       id === "" ||
       name === "" ||
       code === "" ||
-      tempMin === "" ||
-      tempMax === ""
+      tempMin.trim() === "" ||
+      tempMax.trim() === ""
     ) {
       Alert.alert("Erreur", "Veuillez remplir tous les champs.");
       return;
     }
     
-    //https://stackoverflow.com/questions/175739/how-can-i-check-if-a-string-is-a-valid-number
-    if (!/^\d+(\.\d+)?$/.test(tempMin) || !/^\d+(\.\d+)?$/.test(tempMax)) {
+    if (!Number.isFinite(Number(tempMin)) || !Number.isFinite(Number(tempMax))) {
       Alert.alert("Erreur", "Les températures doivent être des nombres.");
       return;
     }
 
     setIsLoading(true);
     try {
-      await addVault(id, name, code, Number(tempMin), Number(tempMax));
-      router.back();
+      const added = await addVault(id, name, code, Number(tempMin), Number(tempMax));
+      if (added) router.back();
     } finally {
       setIsLoading(false);
     }
