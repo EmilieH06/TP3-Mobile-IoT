@@ -38,7 +38,7 @@ export default function AvatarOptions() {
     setOpen(false);
 
     router.push({
-      pathname: "/(auth)/(tabs)/profile",
+      pathname: "/(auth)/profile",
     });
   }
 

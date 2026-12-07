@@ -6,6 +6,14 @@ export default function AppLayout() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
 
       <Stack.Screen
+        name="profile"
+        options={{
+          title: "Profil",
+          headerShown: false,
+        }}
+      />
+
+      <Stack.Screen
         name="vaults/[id]"
         options={{
           title: "Détails du coffre",

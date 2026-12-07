@@ -26,6 +26,8 @@ async function fetchVaults() {
   return querySnapshot.docs.map((doc) => ({
     id: doc.id,
     ...doc.data(),
+    // Conserver la lecture des coffres enregistrés avec l'ancien champ.
+    nom: doc.data().nom ?? doc.data().name,
   })) as Vault[];
 }
 
@@ -114,7 +116,7 @@ export function VaultContextProvider({
         }
 
         const vaultData: Vault = {
-          name: name.trim(),
+          nom: name.trim(),
           code,
           tempMin,
           tempMax,
@@ -150,7 +152,7 @@ export function VaultContextProvider({
         }
 
         const updatedData = {
-          name: name.trim(),
+          nom: name.trim(),
           code,
           tempMin,
           tempMax,

@@ -66,15 +66,6 @@ export default function TabsLayout() {
           headerShown: false,
         }}
       />
-
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: "Profil",
-          href: null,
-          headerShown: false,
-        }}
-      />
     </Tabs>
   );
 }
