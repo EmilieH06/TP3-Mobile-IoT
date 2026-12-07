@@ -1,7 +1,7 @@
 import Header from "@/components/Header";
 import VaultDetailInfoCard from "@/components/VaultDetailInfoCard";
 import VaultTemperatureInfo from "@/components/VaultTemperatureInfo";
-import { View, FlatList, ActivityIndicator, TouchableOpacity, Text } from "react-native";
+import { View, FlatList, ActivityIndicator, TouchableOpacity, Text, RefreshControl } from "react-native";
 import { Temperature, Vault } from "@/types/vault";
 import { router } from "expo-router";
 import { useLocalSearchParams } from "expo-router";
@@ -18,6 +18,7 @@ export default function VaultDetail() {
 
   const [temperatures, setTemperatures] = useState<Temperature[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     async function loadTemperatures() {
@@ -36,6 +37,16 @@ export default function VaultDetail() {
 
     loadTemperatures();
   }, [id, vault]);
+
+  async function refreshTemperatures() {
+    setRefreshing(true);
+    try {
+      const result = await getTemperatures(id);
+      setTemperatures(result);
+    } finally {
+      setRefreshing(false);
+    }
+  }
   
   function onModify() {
     router.push({
@@ -65,6 +76,9 @@ export default function VaultDetail() {
 
           <FlatList
             data={temperatures}
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={refreshTemperatures} />
+            }
             style={styles.vaultList.list}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
