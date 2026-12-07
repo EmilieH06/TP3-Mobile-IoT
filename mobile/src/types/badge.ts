@@ -5,8 +5,14 @@ export interface Badge {
   actif: boolean;
 }
 
+export interface UnknownBadge {
+  uid: string;
+  time: string;
+}
+
 export type BadgeContextType = {
   badges: Badge[];
+  unknownBadges: UnknownBadge[];
   isLoading: boolean;
   errorMessage: string | null;
   loadBadges: () => Promise<void>;

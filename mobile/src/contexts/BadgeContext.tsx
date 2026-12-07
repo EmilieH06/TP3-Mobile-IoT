@@ -1,17 +1,26 @@
 import { useAuth } from "@/hooks/useAuth";
-import { Badge, BadgeContextType } from "@/types/badge";
+import { Badge, BadgeContextType, UnknownBadge } from "@/types/badge";
 import { useSegments } from "expo-router";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, orderBy, query, Timestamp, where } from "firebase/firestore";
 import React, { createContext, useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { db } from "../../firebaseConfig";
 
 export const BadgeContext = createContext<BadgeContextType | undefined>(undefined);
 
-async function fetchBadges(): Promise<Badge[]> {
-  const querySnapshot = await getDocs(collection(db, "badges"));
+async function fetchBadges(): Promise<{ badges: Badge[]; unknownBadges: UnknownBadge[] }> {
+  const [querySnapshot, events] = await Promise.all([
+    getDocs(collection(db, "badges")),
+    getDocs(
+      query(
+        collection(db, "evenements"),
+        where("type", "==", "BADGE_INCONNU"),
+        orderBy("horodatage", "desc"),
+      ),
+    ),
+  ]);
 
-  return querySnapshot.docs.map((document) => {
+  const badges = querySnapshot.docs.map((document) => {
     const data = document.data();
     if (
       typeof data.nom !== "string" ||
@@ -29,12 +38,38 @@ async function fetchBadges(): Promise<Badge[]> {
       actif: data.actif,
     };
   });
+
+  const unknownBadges: UnknownBadge[] = [];
+  for (const document of events.docs) {
+    const data = document.data();
+    if (
+      typeof data.badge !== "string" ||
+      !data.badge.trim() ||
+      !(data.horodatage instanceof Timestamp)
+    ) {
+      throw new Error(`Données invalides pour l'événement ${document.id}.`);
+    }
+
+    if (
+      !badges.find((badge) => badge.uid === data.badge) &&
+      !unknownBadges.find((badge) => badge.uid === data.badge)
+    ) {
+      unknownBadges.push({
+        uid: data.badge,
+        // https://firebase.google.com/docs/reference/js/firestore.timestamp#timestamptodate
+        time: data.horodatage.toDate().toLocaleString("fr-CA"),
+      });
+    }
+  }
+
+  return { badges, unknownBadges };
 }
 
 export function BadgeContextProvider({ children }: { children: React.ReactNode }) {
   const { appUser } = useAuth();
   const route = useSegments().join("/");
   const [badges, setBadges] = useState<Badge[]>([]);
+  const [unknownBadges, setUnknownBadges] = useState<UnknownBadge[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -45,7 +80,9 @@ export function BadgeContextProvider({ children }: { children: React.ReactNode }
     }
 
     try {
-      setBadges(await fetchBadges());
+      const result = await fetchBadges();
+      setBadges(result.badges);
+      setUnknownBadges(result.unknownBadges);
       setErrorMessage(null);
     } catch (error) {
       console.error("Erreur lors du chargement des badges.", error);
@@ -61,7 +98,8 @@ export function BadgeContextProvider({ children }: { children: React.ReactNode }
     fetchBadges()
       .then((result) => {
         if (actif) {
-          setBadges(result);
+          setBadges(result.badges);
+          setUnknownBadges(result.unknownBadges);
           setErrorMessage(null);
         }
       })
@@ -85,6 +123,7 @@ export function BadgeContextProvider({ children }: { children: React.ReactNode }
     <BadgeContext.Provider
       value={{
         badges: appUser ? badges : [],
+        unknownBadges: appUser ? unknownBadges : [],
         isLoading: appUser ? isLoading : false,
         errorMessage,
         loadBadges,
