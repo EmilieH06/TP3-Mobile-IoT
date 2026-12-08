@@ -175,7 +175,7 @@ export function VaultContextProvider({
         throw new Error("Id invalide.");
       }
 
-      validateVault(name, code, tempMin, tempMax);
+      validateVault(nom, code, tempMin, tempMax);
 
       const vaultRef = doc(db, "coffres", id);
 
@@ -186,7 +186,7 @@ export function VaultContextProvider({
       }
 
       const vaultData = {
-        nom: name.trim(),
+        nom: nom.trim(),
         code,
         tempMin,
         tempMax,
@@ -221,7 +221,7 @@ export function VaultContextProvider({
       if (!appUser?.id) {
         throw new Error("Vous devez être connecté pour modifier un coffre.");
       }
-      validateVault(name, code, tempMin, tempMax);
+      validateVault(nom, code, tempMin, tempMax);
 
       const vaultRef = doc(db, "coffres", vaultId);
 
@@ -232,7 +232,7 @@ export function VaultContextProvider({
       }
 
       const updatedData = {
-        nom: name.trim(),
+        nom: nom.trim(),
         code,
         tempMin,
         tempMax,

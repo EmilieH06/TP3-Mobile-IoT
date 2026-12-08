@@ -47,7 +47,7 @@ export default function Vaults() {
           keyExtractor={(vault, index) => index.toString()}
           renderItem={({ item }) => (
             <View style={styles.vaultList.cardWrapper}>
-              <VaultInfoCard vault={item} event={event}/>
+              <VaultInfoCard vault={item}/>
             </View>
           )}
         />

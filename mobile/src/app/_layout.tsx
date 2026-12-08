@@ -2,7 +2,6 @@ import { AuthContextProvider } from "@/contexts/AuthContext";
 import { BadgeContextProvider } from "@/contexts/BadgeContext";
 import { JournalContextProvider } from "@/contexts/JournalContext";
 import { VaultContextProvider } from "@/contexts/VaultContext";
-import { BadgeContextProvider } from "@/contexts/BadgeContext";
 import { useAuth } from "@/hooks/useAuth";
 import { colors, styles } from "@/styles";
 import { Stack, router, useSegments } from "expo-router";
