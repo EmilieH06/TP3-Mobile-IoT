@@ -1,21 +1,22 @@
-export enum BadgeState {
-  BADGE_INCONNU = "Badge inconnu",
-  BADGE_REFUSE = "Badge refusé"
-}
-
 export interface Badge {
-  id?: string;
+  uid: string;
   nom: string;
   coffres: string[];
   actif: boolean;
-  userId: string;
+}
+
+export interface UnknownBadge {
+  uid: string;
+  time: string;
 }
 
 export type BadgeContextType = {
-  isLoading: boolean;
   badges: Badge[];
-  addBadge: (uid: string, name: string, coffres: string[], actif: boolean) => void;
-  modifyBadge: (badgeUid: string, name: string, coffres: string[], actif: boolean) => void;
-  deleteBadge: (badgeUid: string) => void;
-  getBadgeById: (badgeUid: string) => Badge | undefined;
+  unknownBadges: UnknownBadge[];
+  isLoading: boolean;
+  errorMessage: string | null;
+  loadBadges: () => Promise<void>;
+  assignBadge: (uid: string, name: string, vaultIds: string[]) => Promise<boolean>;
+  updateBadge: (uid: string, name: string, vaultIds: string[], active: boolean) => Promise<boolean>;
+  deleteBadge: (uid: string) => Promise<boolean>;
 };

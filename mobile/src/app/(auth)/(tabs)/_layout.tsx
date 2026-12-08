@@ -17,7 +17,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen
-        name="vaults"
+        name="index"
         options={{
           title: "Coffres",
           tabBarIcon: ({ color }) => (
@@ -59,24 +59,6 @@ export default function TabsLayout() {
               //https://dev.to/ajmal_hasan/using-react-native-vector-icons-in-react-native-1bem
               //https://pictogrammers.com/library/mdi/
               name="notebook"
-              color={typeof color === "string" ? color : colors.primary}
-              size={sizes.icon}
-            />
-          ),
-          headerShown: false,
-        }}
-      />
-
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: "Profil",
-          //https://www.geeksforgeeks.org/react-native/how-to-add-icons-at-the-bottom-of-tab-navigation-in-react-native/
-          tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons
-              //https://dev.to/ajmal_hasan/using-react-native-vector-icons-in-react-native-1bem
-              //https://pictogrammers.com/library/mdi/
-              name="account"
               color={typeof color === "string" ? color : colors.primary}
               size={sizes.icon}
             />

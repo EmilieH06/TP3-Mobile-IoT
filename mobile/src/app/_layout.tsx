@@ -1,6 +1,7 @@
 import { AuthContextProvider } from "@/contexts/AuthContext";
-import { VaultContextProvider } from "@/contexts/VaultContext";
 import { BadgeContextProvider } from "@/contexts/BadgeContext";
+import { JournalContextProvider } from "@/contexts/JournalContext";
+import { VaultContextProvider } from "@/contexts/VaultContext";
 import { useAuth } from "@/hooks/useAuth";
 import { colors, styles } from "@/styles";
 import { Stack, router, useSegments } from "expo-router";
@@ -11,6 +12,7 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 function MainLayout() {
   const { isAuthenticated } = useAuth();
+  // https://docs.expo.dev/router/reference/hooks/#usesegments
   const rootSegment = useSegments()[0];
 
   useEffect(() => {
@@ -18,7 +20,7 @@ function MainLayout() {
       return;
     } else if (isAuthenticated && rootSegment !== "(auth)") {
       //https://github.com/vercel/next.js/discussions/51527
-      router.replace("/(auth)/(tabs)/vaults");
+      router.replace("/(auth)/(tabs)");
     } else if (!isAuthenticated && rootSegment === "(auth)") {
       router.replace("/login");
     }
@@ -72,12 +74,14 @@ export default function RootLayout() {
     <AuthContextProvider>
       <VaultContextProvider>
         <BadgeContextProvider>
-          <SafeAreaView style={styles.app.safeArea} edges={["top"]}>
-            <SafeAreaProvider>
-              <StatusBar style="dark" />
-              <MainLayout />
-            </SafeAreaProvider>
-          </SafeAreaView>
+          <JournalContextProvider>
+            <SafeAreaView style={styles.app.safeArea} edges={["top"]}>
+              <SafeAreaProvider>
+                <StatusBar style="dark" />
+                <MainLayout />
+              </SafeAreaProvider>
+            </SafeAreaView>
+          </JournalContextProvider>
         </BadgeContextProvider>
       </VaultContextProvider>
     </AuthContextProvider>

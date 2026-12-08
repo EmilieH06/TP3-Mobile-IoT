@@ -21,6 +21,9 @@ export const AuthContext = createContext<AuthContextType | undefined>(
   undefined,
 );
 
+// Firebase connecte le compte avant que son profil soit enregistré.
+let inscriptionEnCours = false;
+
 export function AuthContextProvider({
   children,
 }: {
@@ -39,41 +42,63 @@ export function AuthContextProvider({
     password: string,
     passwordConfirmation: string,
   ) {
+    if (!firstName.trim() || !lastName.trim()) {
+      Alert.alert("Votre prénom et votre nom sont requis.");
+      return;
+    }
     if (password !== passwordConfirmation) {
       Alert.alert("Vos mots de passe doivent être identiques.");
       return;
     }
+    if (inscriptionEnCours) {
+      Alert.alert("Une inscription est déjà en cours.");
+      return;
+    }
+    inscriptionEnCours = true;
+    let compteCree = false;
     await createUserWithEmailAndPassword(auth, email, password)
       .then(async (userCredential) => {
-        if (firstName !== "" && lastName !== "") {
-          //https://firebase.google.com/docs/firestore/manage-data/add-data?hl=fr
-          await setDoc(doc(db, "appUser", userCredential.user.uid), {
-            firstName: firstName,
-            lastName: lastName,
-          });
+        compteCree = true;
+        //https://firebase.google.com/docs/firestore/manage-data/add-data?hl=fr
+        await setDoc(doc(db, "users", userCredential.user.uid), {
+          firstName: firstName,
+          lastName: lastName,
+        });
 
-          if (appUserAvatar?.avatar) {
-            const avatar: AppUserAvatar = {
-              userId: userCredential.user.uid,
-              avatar: appUserAvatar.avatar,
-            };
+        if (appUserAvatar?.avatar) {
+          const avatar: AppUserAvatar = {
+            userId: userCredential.user.uid,
+            avatar: appUserAvatar.avatar,
+          };
 
-            setUserAvatar(avatar);
+          setUserAvatar(avatar);
 
-            //https://github.com/react-native-async-storage/async-storage
-            //https://loveandroid.medium.com/asyncstorage-in-react-native-607b8afb5b96
-            await AsyncStorage.setItem(
-              `avatar_${userCredential.user.uid}`,
-              JSON.stringify(avatar),
-            );
-          }
-
-          router.replace("/(auth)/(tabs)/vaults");
-        } else {
-          Alert.alert("Votre prénom ou votre nom est manquant.");
+          //https://github.com/react-native-async-storage/async-storage
+          //https://loveandroid.medium.com/asyncstorage-in-react-native-607b8afb5b96
+          await AsyncStorage.setItem(
+            `avatar_${userCredential.user.uid}`,
+            JSON.stringify(avatar),
+          );
         }
+
+        setUser({ id: userCredential.user.uid, firstName, lastName });
+        setIsAuthenticated(true);
       })
-      .catch((error) => {
+      .catch(async (error) => {
+        if (compteCree) {
+          console.error("Erreur lors de l'enregistrement du profil.", error);
+          try {
+            await signOut(auth);
+            setUser(undefined);
+            setUserAvatar(null);
+            setIsAuthenticated(false);
+          } catch (signOutError) {
+            console.error("Erreur lors de la déconnexion.", signOutError);
+            setIsAuthenticated(true);
+          }
+          Alert.alert("Compte créé, mais le profil ou l'avatar n'a pas pu être enregistré.");
+          return;
+        }
         //https://firebase.google.com/docs/auth/admin/errors?hl=fr
         const errorCode = error.code;
 
@@ -84,6 +109,9 @@ export function AuthContextProvider({
         } else {
           Alert.alert("Une erreur inattendue est survenue lors de l'inscription.");
         }
+      })
+      .finally(() => {
+        inscriptionEnCours = false;
       });
   }
 
@@ -92,7 +120,7 @@ export function AuthContextProvider({
     signInWithEmailAndPassword(auth, email, password)
       .then(async () => {
         try {
-          router.replace("/(auth)/(tabs)/vaults");
+          router.replace("/(auth)/(tabs)");
         } catch (error) {
           console.error("Une erreur est survenue lors du chargement de l'avatar.");
         }
@@ -159,27 +187,26 @@ export function AuthContextProvider({
     }
   }
 
-  async function loadAvatar(userId: string) {
+  async function loadAvatar(userId: string): Promise<AppUserAvatar | null> {
     try {
       //https://github.com/react-native-async-storage/async-storage
       //https://loveandroid.medium.com/asyncstorage-in-react-native-607b8afb5b96
       const storedAvatar = await AsyncStorage.getItem(`avatar_${userId}`);
 
       if (!storedAvatar) {
-        setUserAvatar(null);
-        return;
+        return null;
       }
 
       const avatar: AppUserAvatar = JSON.parse(storedAvatar);
 
       if (avatar.userId === userId) {
-        setUserAvatar(avatar);
-      } else {
-        setUserAvatar(null);
+        return avatar;
       }
+      return null;
     } catch (error) {
-      console.error("Une erreur est survenue lors du chargement de l'avatar.");
-      setUserAvatar(null);
+      console.error("Une erreur est survenue lors du chargement de l'avatar.", error);
+      Alert.alert("Impossible de charger l'avatar.");
+      return null;
     }
   }
 
@@ -222,40 +249,48 @@ export function AuthContextProvider({
   }
 
   useEffect(() => {
-    const loadAuth = async () => {
+    let actif = true;
+    const unsub = onAuthStateChanged(auth, async (user) => {
+      if (inscriptionEnCours) return;
       try {
-        const unsub = onAuthStateChanged(auth, async (user) => {
-          if (user) {
-            const docRef = doc(db, "appUser", user.uid);
-            const docSnap = await getDoc(docRef);
+        if (user) {
+          const docRef = doc(db, "users", user.uid);
+          const docSnap = await getDoc(docRef);
+          const avatar = await loadAvatar(user.uid);
+          if (!actif || auth.currentUser?.uid !== user.uid) return;
 
-            if (docSnap.exists()) {
-              setUser({
-                firstName: docSnap.data().firstName,
-                lastName: docSnap.data().lastName,
-                id: user.uid,
-              });
-            } else {
-              console.error("Aucun document trouvé.");
-            }
-
-            await loadAvatar(user.uid);
-
-            setIsAuthenticated(true);
+          if (docSnap.exists()) {
+            setUser({
+              firstName: docSnap.data().firstName,
+              lastName: docSnap.data().lastName,
+              id: user.uid,
+            });
           } else {
             setUser(undefined);
-            setIsAuthenticated(false);
+            Alert.alert("Profil utilisateur introuvable.");
           }
-        });
-        return unsub;
+          setUserAvatar(avatar);
+          setIsAuthenticated(true);
+        } else {
+          setUser(undefined);
+          setUserAvatar(null);
+          setIsAuthenticated(false);
+        }
       } catch (error) {
-        console.error("Une erreur est survenue lors du chargement.");
+        if (!actif || auth.currentUser?.uid !== user?.uid) return;
+        console.error("Une erreur est survenue lors du chargement.", error);
+        Alert.alert("Impossible de charger le profil utilisateur.");
+        setUser(undefined);
+        setUserAvatar(null);
+        setIsAuthenticated(true);
       } finally {
-        setIsLoading(false);
+        if (actif) setIsLoading(false);
       }
+    });
+    return () => {
+      actif = false;
+      unsub();
     };
-
-    loadAuth();
   }, []);
 
   return (

@@ -1,74 +1,69 @@
-import { styles } from "@/styles";
-import { Text, View, FlatList, TouchableOpacity } from "react-native";
-import { useState, useEffect } from "react";
-import type { Badge } from "../types/badge";
-import type { Vault } from "../types/vault";
-import VaultInfoCard from "@/components/VaultInfoCard";
-import { useVault } from "@/hooks/useVault";
+import { useBadge } from "@/hooks/useBadge";
+import { colors, styles } from "@/styles";
+import { Badge } from "@/types/badge";
+import { Vault } from "@/types/vault";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { Timestamp } from "firebase/firestore";
+import { Alert, Text, TouchableOpacity, View } from "react-native";
 
 type Props = {
   badge: Badge;
-  event: {
-    state: string;
-    //https://firebase.google.com/docs/firestore/pipelines/functions/timestamp-functions?hl=fr
-    //https://stackoverflow.com/questions/34718668/firebase-timestamp-to-date-and-time
-    horodatage: Timestamp;
-  };
+  vaults: Vault[];
 };
 
-export default function BadgeInfo({ badge, event }: Props) {
-  const [vaults, setVaults] = useState<Vault[] | undefined>();
-  const {getVaultById} = useVault();
+export default function BadgeInfoCard({ badge, vaults }: Props) {
+  const { deleteBadge } = useBadge();
 
   function onModify() {
     router.push({
-      pathname: "/(auth)/badges/modify/[id]",
-      params: { id: badge!.id! },
-    })
+      pathname: "/(auth)/badges/modify/[uid]",
+      params: { uid: badge.uid },
+    });
   }
 
-  useEffect(() => {
-    const fetchVaults = async () => {
-      const results = await Promise.all(
-        badge.coffres.map((id) => getVaultById(id))
-      );
-
-      setVaults(results.filter((vault) => vault !== undefined));
-    };
-
-    fetchVaults();
-  }, [badge.coffres]);
+  function onDelete() {
+    Alert.alert("Supprimer le badge", `Voulez-vous vraiment supprimer le badge de ${badge.nom} ?`, [
+      { text: "Annuler", style: "cancel" },
+      { text: "Supprimer", style: "destructive", onPress: () => deleteBadge(badge.uid) },
+    ]);
+  }
 
   return (
     <View style={styles.vaultCard.container}>
-      <Text style={styles.vaultCard.title}>
-        Id: {badge.id}
-      </Text>
-      <Text style={styles.vaultCard.title}>
-        Votre nom: {badge.nom}
-      </Text>
+      <Text style={styles.vaultCard.title}>{badge.nom}</Text>
+      <Text style={styles.vaultCard.text}>UID : {badge.uid}</Text>
       <Text style={styles.vaultCard.text}>
-        État: {badge.actif ? "Actif" : "Inactif"}
+        État : {badge.actif ? "Actif" : "Inactif"}
       </Text>
-      <Text style={styles.vaultCard.text}>
-        Coffres accessibles avec ce badge:
-      </Text>
-      <View style={styles.divider.horizontalInvisible}/>
-      <FlatList
-        data={vaults}
-        style={styles.vaultList.list}
-        keyExtractor={(vault, index) => index.toString()}
-        renderItem={({ item }) => (
-          <View style={styles.vaultList.cardWrapper}>
-            <VaultInfoCard vault={item} event={event}/>
-          </View>
+      <Text style={styles.vaultCard.text}>Coffres autorisés :</Text>
+      <View style={styles.badgeCard.vaults}>
+        {badge.coffres.length === 0 && (
+          <Text style={styles.vaultCard.text}>Aucun coffre autorisé.</Text>
         )}
-      />
-      
+        {badge.coffres.map((id) => {
+          const vault = vaults.find((vault) => vault.id === id);
+          return (
+            <View
+              key={id}
+              style={[styles.badgeCard.vault, !vault && styles.badgeCard.vaultMissing]}
+            >
+              <MaterialCommunityIcons
+                name={vault ? "safe-square-outline" : "alert-circle-outline"}
+                color={vault ? colors.primary : colors.danger}
+                size={16}
+              />
+              <Text style={styles.badgeCard.vaultText}>
+                {vault ? vault.nom : `Coffre introuvable (${id})`}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
       <TouchableOpacity style={styles.vaultList.button} onPress={onModify}>
-        <Text style={styles.vaultList.buttonText}>Modifier</Text>
+        <Text style={styles.vaultList.buttonText}>Modifier le badge</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.vaultList.button} onPress={onDelete}>
+        <Text style={styles.vaultList.buttonText}>Supprimer le badge</Text>
       </TouchableOpacity>
     </View>
   );

@@ -1,17 +1,23 @@
 import Header from "@/components/Header";
 import VaultInfoCard from "@/components/VaultInfoCard";
 import { colors, styles } from "@/styles";
-import { View, FlatList, ActivityIndicator, TouchableOpacity, Text } from "react-native";
+import { View, FlatList, ActivityIndicator, TouchableOpacity, Text, RefreshControl } from "react-native";
 import { useVault } from "@/hooks/useVault";
 import { router } from "expo-router";
-import { Timestamp } from "firebase/firestore";// temporaire // il faut les événements
+import { useState } from "react";
 
 export default function Vaults() {
-  const {isLoading, vaults} = useVault();
+  const {isLoading, vaults, loadVaults} = useVault();
+  const [refreshing, setRefreshing] = useState(false);
 
-  const event = {state: "Ouverture", 
-    horodatage: Timestamp.fromDate(new Date(2026, 10, 29, 17, 0, 50))
-    }// temporaire // il faut les événements
+  async function refreshVaults() {
+    setRefreshing(true);
+    try {
+      await loadVaults();
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   function onAdd() {
     router.push("/(auth)/vaults/create")
@@ -34,11 +40,14 @@ export default function Vaults() {
 
         <FlatList
           data={vaults}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={refreshVaults} />
+          }
           style={styles.vaultList.list}
           keyExtractor={(vault, index) => index.toString()}
           renderItem={({ item }) => (
             <View style={styles.vaultList.cardWrapper}>
-              <VaultInfoCard vault={item} event={event}/>
+              <VaultInfoCard vault={item}/>
             </View>
           )}
         />

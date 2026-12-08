@@ -1,42 +1,26 @@
-import { Text, View, TouchableOpacity } from "react-native";
-import { router } from "expo-router";
 import { styles } from "@/styles";
-import { Timestamp } from "firebase/firestore";
+import { UnknownBadge } from "@/types/badge";
+import { router } from "expo-router";
+import { Text, TouchableOpacity, View } from "react-native";
 
 type Props = {
-  badge: {
-    badge: string,
-    //https://firebase.google.com/docs/firestore/pipelines/functions/timestamp-functions?hl=fr
-    //https://stackoverflow.com/questions/34718668/firebase-timestamp-to-date-and-time
-    horodatage: Timestamp
-  };
+  badge: UnknownBadge;
 };
 
 export default function UnknownBadgeInfoCard({ badge }: Props) {
-  async function onRegistering() {
+  function onAssign() {
     router.push({
-      pathname: "/(auth)/badges/registering/[id]",
-      params: { id: badge!.badge! },
-    })
+      pathname: "/(auth)/badges/assign/[uid]",
+      params: { uid: badge.uid },
+    });
   }
 
   return (
     <View style={styles.vaultCard.container}>
-      <Text style={styles.vaultCard.title}>
-        Id: {badge.badge}
-      </Text>
-      <Text 
-        style={styles.vaultForm.label}
-        //https://firebase.google.com/docs/firestore/pipelines/functions/timestamp-functions?hl=fr
-        //https://stackoverflow.com/questions/34718668/firebase-timestamp-to-date-and-time
-      >
-        Dernière tentative: {badge.horodatage.toDate().toLocaleString("fr-CA")}
-      </Text>
-      <TouchableOpacity
-        style={styles.vaultForm.addButton}
-        onPress={onRegistering}
-      >
-        <Text style={styles.vaultList.buttonText}>Enregistrer ce badge</Text>
+      <Text style={styles.vaultCard.title}>UID : {badge.uid}</Text>
+      <Text style={styles.vaultCard.text}>Dernière tentative : {badge.time}</Text>
+      <TouchableOpacity style={styles.vaultList.button} onPress={onAssign}>
+        <Text style={styles.vaultList.buttonText}>Assigner le badge</Text>
       </TouchableOpacity>
     </View>
   );
