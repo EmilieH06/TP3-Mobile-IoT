@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import { colors, styles } from "@/styles";
 
 export default function AppLayout() {
   return (

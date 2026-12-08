@@ -140,12 +140,12 @@ export function VaultContextProvider({
   }, [appUser, route]);
 
   function validateVault(
-    name: string,
+    nom: string,
     code: string,
     tempMin: number,
     tempMax: number
   ) {
-    if (!name.trim()) {
+    if (!nom.trim()) {
       throw new Error("Le nom est obligatoire.");
     }
 
@@ -165,7 +165,7 @@ export function VaultContextProvider({
     }
   }
 
-  async function addVault(id: string, name: string, code: string, tempMin: number, tempMax: number) {
+  async function addVault(id: string, nom: string, code: string, tempMin: number, tempMax: number) {
     try {
       if (!appUser?.id) {
         throw new Error("Vous devez être connecté pour ajouter un coffre.");
@@ -216,7 +216,7 @@ export function VaultContextProvider({
     }
   }
 
-  async function modifyVault(vaultId: string, name: string, code: string, tempMin: number, tempMax: number) {
+  async function modifyVault(vaultId: string, nom: string, code: string, tempMin: number, tempMax: number) {
     try {
       if (!appUser?.id) {
         throw new Error("Vous devez être connecté pour modifier un coffre.");
