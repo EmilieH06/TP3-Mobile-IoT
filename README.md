@@ -37,19 +37,19 @@ Ce prototype utilise un ESP32 et deux boutons pour ouvrir le coffre avec un code
 ## Configuration Firebase
 
 ### .env
-EXPO_PUBLIC_FIREBASE_API_KEY="clé-api"
-EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN="domaine"
-EXPO_PUBLIC_FIREBASE_PROJECT_ID="id-projet"
-EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET="bucket"
-EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="senderId"
-EXPO_PUBLIC_FIREBASE_APP_ID="appId"
+EXPO_PUBLIC_FIREBASE_API_KEY="clé-api"  
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN="domaine"  
+EXPO_PUBLIC_FIREBASE_PROJECT_ID="id-projet"  
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET="bucket"  
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="senderId"  
+EXPO_PUBLIC_FIREBASE_APP_ID="appId"  
 
 ### secret.h
-#define WIFI_SSID "SSID"
-#define WIFI_PASSWORD "motDePasse"
-#define FIREBASE_API_KEY "clé-api"
-#define FIREBASE_PROJECT_ID "id-projet"
-#define COFFRE_ID "id-coffre"
+#define WIFI_SSID "SSID"  
+#define WIFI_PASSWORD "motDePasse"  
+#define FIREBASE_API_KEY "clé-api"  
+#define FIREBASE_PROJECT_ID "id-projet"  
+#define COFFRE_ID "id-coffre"  
 
 ## Lancement du projet
 
